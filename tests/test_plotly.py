@@ -59,3 +59,19 @@ def test_template_renders():
 def test_import_does_not_load_plotly():
     code = "import sys, poikilos; assert 'plotly' not in sys.modules"
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_pgl_hides_ticks_and_dashes_the_grid():
+    for axis in (pkp.template("pgl").layout.xaxis, pkp.template("pgl").layout.yaxis):
+        assert axis.ticks == ""
+        assert axis.showgrid
+        assert axis.griddash == "dash"
+
+
+def test_title_pushes_the_margin():
+    assert pkp.template().layout.title.automargin
+
+
+def test_framed_legend_fills_like_matplotlib():
+    assert pkp.template("plain-dark").layout.legend.bgcolor == "rgba(36, 36, 36, 0.8)"
+    assert pkp.template("pgl").layout.legend.bgcolor == "rgba(0, 0, 0, 0)"

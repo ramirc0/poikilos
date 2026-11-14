@@ -7,10 +7,21 @@ installs.
 import matplotlib as mpl
 import numpy as np
 import plotly.graph_objects as go
-from matplotlib.colors import to_hex
+from matplotlib.colors import to_hex, to_rgba
 from matplotlib.font_manager import font_scalings, weight_dict
 
 from .themes import rc_params
+
+_DASHES = {
+    "-": "solid",
+    "solid": "solid",
+    "--": "dash",
+    "dashed": "dash",
+    ":": "dot",
+    "dotted": "dot",
+    "-.": "dashdot",
+    "dashdot": "dashdot",
+}
 
 
 def template(theme="zed", *, palette=None):
@@ -66,13 +77,28 @@ def template(theme="zed", *, palette=None):
     family = rc["font.family"][0]
     fonts = ", ".join([*rc.get(f"font.{family}", []), family])
 
+    def legend_fill():
+        if not rc["legend.frameon"]:
+            return "rgba(0, 0, 0, 0)"
+        *rgb, alpha = to_rgba(
+            color("legend.facecolor", "axes.facecolor"), rc["legend.framealpha"]
+        )
+        red, green, blue = (round(255 * c) for c in rgb)
+        return f"rgba({red}, {green}, {blue}, {alpha})"
+
     def axis(tick, spine, mirror):
+        if not rc[f"{tick}.{spine}"]:
+            ticks = ""
+        elif rc[f"{tick}.direction"] == "in":
+            ticks = "inside"
+        else:
+            ticks = "outside"
         return {
             "showline": rc[f"axes.spines.{spine}"],
             "mirror": rc[f"axes.spines.{mirror}"],
             "linecolor": color("axes.edgecolor"),
             "linewidth": px(rc["axes.linewidth"]),
-            "ticks": "inside" if rc[f"{tick}.direction"] == "in" else "outside",
+            "ticks": ticks,
             "ticklen": px(rc[f"{tick}.major.size"]),
             "tickwidth": px(rc[f"{tick}.major.width"]),
             "tickcolor": color(f"{tick}.color"),
@@ -90,6 +116,7 @@ def template(theme="zed", *, palette=None):
             "showgrid": rc["axes.grid"] and rc["axes.grid.axis"] in ("both", tick[0]),
             "gridcolor": color("grid.color"),
             "gridwidth": px(rc["grid.linewidth"]),
+            "griddash": _DASHES[rc["grid.linestyle"]],
             "zeroline": False,
             "automargin": True,
         }
@@ -115,11 +142,12 @@ def template(theme="zed", *, palette=None):
             "font": {
                 "size": font_px("axes.titlesize"),
                 "weight": weight_dict.get(weight, weight),
-            }
+            },
+            "automargin": True,
         },
         "legend": {
             "font": {"size": font_px("legend.fontsize")},
-            "bgcolor": "rgba(0, 0, 0, 0)",
+            "bgcolor": legend_fill(),
             "bordercolor": color("legend.edgecolor", "axes.edgecolor"),
             "borderwidth": px(rc["axes.linewidth"]) if rc["legend.frameon"] else 0,
         },
