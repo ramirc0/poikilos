@@ -123,6 +123,7 @@ def template(theme="zed", *, palette=None):
 
     weight = rc["axes.titleweight"]
     cmap = mpl.colormaps[rc["image.cmap"]]
+    sequential = [[x, to_hex(cmap(x))] for x in np.linspace(0, 1, 11)]
     marker_edge = rc["scatter.edgecolors"]
     layout = {
         "font": {
@@ -133,9 +134,7 @@ def template(theme="zed", *, palette=None):
         "paper_bgcolor": color("figure.facecolor"),
         "plot_bgcolor": color("axes.facecolor"),
         "colorway": [to_hex(c) for c in rc["axes.prop_cycle"].by_key()["color"]],
-        "colorscale": {
-            "sequential": [[x, to_hex(cmap(x))] for x in np.linspace(0, 1, 11)]
-        },
+        "colorscale": {"sequential": sequential},
         "xaxis": axis("xtick", "bottom", "top"),
         "yaxis": axis("ytick", "left", "right"),
         "title": {
@@ -171,4 +170,9 @@ def template(theme="zed", *, palette=None):
             },
         },
     }
-    return go.layout.Template(layout=layout, data={"scatter": [scatter]})
+    # layout.colorscale reaches only traces with autocolorscale, so set each kind.
+    colormapped = {
+        kind: [{"colorscale": sequential}]
+        for kind in ("heatmap", "contour", "histogram2d", "histogram2dcontour")
+    }
+    return go.layout.Template(layout=layout, data={"scatter": [scatter], **colormapped})

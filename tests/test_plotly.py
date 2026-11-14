@@ -75,3 +75,10 @@ def test_title_pushes_the_margin():
 def test_framed_legend_fills_like_matplotlib():
     assert pkp.template("plain-dark").layout.legend.bgcolor == "rgba(36, 36, 36, 0.8)"
     assert pkp.template("pgl").layout.legend.bgcolor == "rgba(0, 0, 0, 0)"
+
+
+def test_colormapped_traces_take_the_theme_colormap():
+    template = pkp.template()
+    sequential = template.layout.colorscale.sequential
+    for kind in ("heatmap", "contour", "histogram2d", "histogram2dcontour"):
+        assert template.data[kind][0].colorscale == sequential
