@@ -10,6 +10,14 @@ every name in `poikilos.__all__`, every theme name and each theme's look.
   image baselines and a line here.
 - A bug fix that leaves the API and the looks alone is a patch release.
 
+## Unreleased
+
+### Added
+
+- `plotly_template(theme, palette=None)` returns a plotly template with the
+  theme's fonts, colors, spines, ticks, line widths and cycle. Point sizes
+  become CSS pixels at 96/72. The `plotly` extra installs plotly.
+
 ## 1.2.1 (2026-11-12)
 
 ### Fixed

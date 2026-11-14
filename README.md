@@ -30,6 +30,7 @@ has its own gallery image.
 ```bash
 uv add "poikilos @ git+https://github.com/ramirc0/poikilos"
 uv add "poikilos[labels] @ git+https://github.com/ramirc0/poikilos"  # adds adjustText for label_points
+uv add "poikilos[plotly] @ git+https://github.com/ramirc0/poikilos"  # adds plotly for plotly_template
 ```
 
 Needs Python 3.11 and matplotlib 3.11 or later.
@@ -107,6 +108,27 @@ legend edge, boxplot median and mean, and the cycle. It may also set
 matplotlib's default, the face color. Legend face, title,
 `savefig` and hatch colors inherit from those. An `rc=` override of a root
 color therefore carries through to them.
+
+### Plotly
+
+`pk.plotly_template(theme)` builds a plotly template from the same theme, so
+interactive figures match the static ones. It reads matplotlib's defaults with
+the theme on top: fonts, colors, spines, inward or outward ticks, line widths,
+the cycle and `image.cmap` as the sequential colorscale. Sizes convert from
+points to CSS pixels at 96/72. Install the `plotly` extra.
+
+```python
+import plotly.graph_objects as go
+import plotly.io as pio
+
+import poikilos as pk
+
+fig = go.Figure(go.Scatter(y=[1, 3, 2]), layout={"template": pk.plotly_template("zed")})
+pio.templates.default = pk.plotly_template("zed")  # or for every figure
+```
+
+Plotly cannot move spines off the data area, so `despine`'s offset has no
+equivalent.
 
 ## Helpers
 

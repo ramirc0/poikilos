@@ -24,6 +24,7 @@ def test_public_api():
         "despine",
         "fit_legend",
         "label_points",
+        "plotly_template",
         "rc_params",
         "save_figure",
         "use",

@@ -18,11 +18,15 @@ dependencies = ["matplotlib>=3.11"]
 labels = [
     "adjusttext>=1.4.0",
 ]
+plotly = [
+    "plotly>=6",
+]
 
 [dependency-groups]
 dev = [
     "adjusttext>=1.4.0",
     "numpy",
+    "plotly>=6",
     "pytest>=8.4.2",
     "ruff==0.16.9",
     "typst>=0.15",
@@ -35,7 +39,8 @@ packages = ["src/poikilos"]
 exclude = ["/assets"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "src"]
+addopts = "--doctest-modules"
 markers = ["images: compare rendered figures with tests/baseline"]
 
 [tool.uv]

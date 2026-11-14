@@ -12,6 +12,7 @@ import numpy as np
 from cycler import cycler
 from matplotlib import style
 from matplotlib.colors import to_hex, to_rgb
+from matplotlib.font_manager import font_scalings, weight_dict
 
 _HERE = Path(__file__).resolve().parent
 
@@ -229,6 +230,143 @@ def context(theme="zed", *, palette=None, rc=None):
     with mpl.rc_context():
         use(theme, palette=palette, rc=rc)
         yield
+
+
+def plotly_template(theme="zed", *, palette=None):
+    """Return a plotly template that draws like a theme.
+
+    The template carries the theme's fonts, colors, spines, ticks, line widths
+    and color cycle, on top of matplotlib's defaults. Point sizes become CSS
+    pixels at 96/72. Plotly cannot move spines off the data area, so
+    :func:`despine`'s offset has no equivalent.
+
+    Parameters
+    ----------
+    theme : str, default "zed"
+        A key of :data:`THEMES`.
+    palette : str, optional
+        A key of :data:`PALETTES` that replaces the theme's own palette.
+
+    Returns
+    -------
+    plotly.graph_objects.layout.Template
+        Pass it as a figure's ``template``, or set it as
+        ``plotly.io.templates.default``.
+
+    Raises
+    ------
+    ValueError
+        If ``theme`` or ``palette`` is unknown.
+    ModuleNotFoundError
+        If plotly is not installed. Install ``poikilos[plotly]``.
+
+    Examples
+    --------
+    >>> import plotly.graph_objects as go
+    >>> import poikilos as pk
+    >>> template = pk.plotly_template("zed")
+    >>> fig = go.Figure(go.Scatter(y=[1, 3, 2]), layout={"template": template})
+    >>> fig.layout.template.layout.xaxis.ticks
+    'inside'
+    """
+    import plotly.graph_objects as go
+
+    rc = {**mpl.rcParamsDefault, **rc_params(theme, palette)}
+
+    def px(points):
+        return points * 96 / 72
+
+    def font_px(key):
+        size = rc[key]
+        if isinstance(size, str):
+            size = font_scalings[size] * rc["font.size"]
+        return px(size)
+
+    def color(key, fallback=None):
+        value = rc[key]
+        return to_hex(rc[fallback] if value == "inherit" else value)
+
+    family = rc["font.family"][0]
+    fonts = ", ".join([*rc.get(f"font.{family}", []), family])
+
+    def axis(tick, spine, mirror):
+        return {
+            "showline": rc[f"axes.spines.{spine}"],
+            "mirror": rc[f"axes.spines.{mirror}"],
+            "linecolor": color("axes.edgecolor"),
+            "linewidth": px(rc["axes.linewidth"]),
+            "ticks": "inside" if rc[f"{tick}.direction"] == "in" else "outside",
+            "ticklen": px(rc[f"{tick}.major.size"]),
+            "tickwidth": px(rc[f"{tick}.major.width"]),
+            "tickcolor": color(f"{tick}.color"),
+            "tickfont": {
+                "size": font_px(f"{tick}.labelsize"),
+                "color": color(f"{tick}.labelcolor", f"{tick}.color"),
+            },
+            "title": {
+                "font": {
+                    "size": font_px("axes.labelsize"),
+                    "color": color("axes.labelcolor"),
+                },
+                "standoff": px(rc["axes.labelpad"]),
+            },
+            "showgrid": rc["axes.grid"] and rc["axes.grid.axis"] in ("both", tick[0]),
+            "gridcolor": color("grid.color"),
+            "gridwidth": px(rc["grid.linewidth"]),
+            "zeroline": False,
+            "automargin": True,
+        }
+
+    weight = rc["axes.titleweight"]
+    cmap = mpl.colormaps[rc["image.cmap"]]
+    marker_edge = rc["scatter.edgecolors"]
+    layout = {
+        "font": {
+            "family": fonts,
+            "size": font_px("font.size"),
+            "color": color("text.color"),
+        },
+        "paper_bgcolor": color("figure.facecolor"),
+        "plot_bgcolor": color("axes.facecolor"),
+        "colorway": [to_hex(c) for c in rc["axes.prop_cycle"].by_key()["color"]],
+        "colorscale": {
+            "sequential": [[x, to_hex(cmap(x))] for x in np.linspace(0, 1, 11)]
+        },
+        "xaxis": axis("xtick", "bottom", "top"),
+        "yaxis": axis("ytick", "left", "right"),
+        "title": {
+            "font": {
+                "size": font_px("axes.titlesize"),
+                "weight": weight_dict.get(weight, weight),
+            }
+        },
+        "legend": {
+            "font": {"size": font_px("legend.fontsize")},
+            "bgcolor": "rgba(0, 0, 0, 0)",
+            "bordercolor": color("legend.edgecolor", "axes.edgecolor"),
+            "borderwidth": px(rc["axes.linewidth"]) if rc["legend.frameon"] else 0,
+        },
+        "hoverlabel": {
+            "font": {"family": fonts},
+            "bgcolor": color("axes.facecolor"),
+            "bordercolor": color("axes.edgecolor"),
+        },
+        "margin": {"l": 4, "r": 4, "t": 4, "b": 4},
+    }
+    scatter = {
+        "line": {"width": px(rc["lines.linewidth"])},
+        "marker": {
+            "size": px(rc["lines.markersize"]),
+            # "face" is matplotlib's default: no separate edge color.
+            "line": {"width": 0}
+            if marker_edge == "face"
+            else {
+                "width": px(rc["lines.markeredgewidth"]),
+                "color": to_hex(marker_edge),
+            },
+        },
+    }
+    return go.layout.Template(layout=layout, data={"scatter": [scatter]})
 
 
 def _luminance(color):
