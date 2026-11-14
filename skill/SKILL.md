@@ -1,6 +1,6 @@
 ---
 name: poikilos
-description: Style matplotlib and seaborn figures with the poikilos package (themes plain, plain-dark, rose-pine, rose-pine-moon, rose-pine-dawn, lilaq, lilaq-moon, pgl, zed) and its helpers despine, fit_legend, label_points, save_figure and zero_line. Use whenever you create, edit, review or migrate any matplotlib or seaborn figure or plotting code, including spines, ticks, fonts, colors, DPI, legends, labelled scatter plots and figure export, even if the user never names poikilos. Also use when a project imports matplotlib_rosepine or a copied style.py with apply_style(), and when styling plotly figures, which take pk.plotly_template(theme).
+description: Style matplotlib and seaborn figures with the poikilos package (themes plain, plain-dark, rose-pine, rose-pine-moon, rose-pine-dawn, lilaq, lilaq-moon, pgl, zed) and its helpers despine, fit_legend, label_points, save_figure and zero_line. Use whenever you create, edit, review or migrate any matplotlib or seaborn figure or plotting code, including spines, ticks, fonts, colors, DPI, legends, labelled scatter plots and figure export, even if the user never names poikilos. Also use when a project imports matplotlib_rosepine or a copied style.py with apply_style(), and when styling plotly figures, which take poikilos.plotly.template(theme).
 ---
 
 # poikilos
@@ -91,7 +91,15 @@ pk.fit_legend(fig)                           # grow fig so outside legends keep 
 pk.label_points(ax, points, labels, offsets=None, leader=True, **text_kwargs)
 pk.save_figure(fig, path, formats=("svg", "png"), **savefig_kwargs)  # -> paths, in order
 pk.zero_line(ax, axis="y", **line_kwargs)    # bold y = 0 line; "x" or "both"
-pk.plotly_template(theme="zed", *, palette=None)  # plotly template of a theme; needs the plotly extra
+```
+
+Plotly figures take a template from the opt-in `poikilos.plotly` module, which
+needs the `plotly` extra:
+
+```python
+from poikilos import plotly as pkp
+
+fig = go.Figure(..., layout={"template": pkp.template("zed")})
 ```
 
 Unknown theme or palette names raise `ValueError` with the valid names. A bad
