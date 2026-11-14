@@ -25,6 +25,7 @@ plotly = [
 [dependency-groups]
 dev = [
     "adjusttext>=1.4.0",
+    "kaleido>=1.5.0",
     "numpy",
     "plotly>=6",
     "pytest>=8.4.2",

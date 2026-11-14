@@ -131,6 +131,12 @@ pio.templates.default = pkp.template("zed")  # or for every figure
 Plotly cannot move spines off the data area, so `despine`'s offset has no
 equivalent.
 
+![zed in plotly](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/plotly/zed.png)
+
+[`assets/gallery/plotly`](https://github.com/ramirc0/poikilos/tree/main/assets/gallery/plotly)
+has every theme. Plotly cycles colors across the whole figure, so the gallery
+picks each panel's colors to restart the cycle per panel, as matplotlib does.
+
 ## Helpers
 
 - `despine(ax, categorical_x=False, categorical_y=False, offset=10)` fits each
@@ -316,6 +322,7 @@ uv sync
 uv run pytest                          # includes image tests against tests/baseline/3.11
 uv run ruff check && uv run ruff format --check
 uv run python scripts/gallery.py       # regenerate assets/gallery
+BROWSER_PATH=<chrome> uv run python scripts/plotly_gallery.py  # assets/gallery/plotly
 uv run python scripts/lilaq_parity.py  # compare with lilaq 0.6.0 in build/parity
 ```
 
