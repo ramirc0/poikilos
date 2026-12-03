@@ -11,7 +11,7 @@ and each theme's look.
   image baselines and a line here.
 - A bug fix that leaves the API and the looks alone is a patch release.
 
-## Unreleased
+## 1.4.0 (unreleased)
 
 ### Added
 
@@ -63,7 +63,9 @@ and each theme's look.
 - The `pgl` cycle is now eight pastel colors (blue, yellow, pink, cyan, red,
   green, purple, orange) in place of tab10. The palette also names
   `light_gray`, `dark_gray` and `near_black` for context, baselines and text;
-  they are not in the cycle. The pgl image baseline and gallery are redrawn.
+  they are not in the cycle. `pk.PALETTES["pgl"].colors` no longer has `brown`,
+  `gray` or `olive`. The cycle has eight colors where tab10 had ten, so a ninth
+  series repeats the first color. The pgl image baseline and gallery are redrawn.
 
 ## 1.3.0 (2026-11-14)
 
