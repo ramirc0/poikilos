@@ -174,6 +174,8 @@ def _filled_interval(ax, name):
 def _point_extents(ax, name):
     """Each point artist's extent along ``name`` and its rendered radius in points."""
     index = 0 if name == "x" else 1
+    # A log axis cannot show values <= 0, so they have no marker to clear.
+    within = (ax.xaxis if name == "x" else ax.yaxis).limit_range_for_scale
     out = []
     for line in ax.lines:
         if line.get_marker() in (None, "None", "", " ") or line.get_markersize() <= 0:
@@ -182,7 +184,7 @@ def _point_extents(ax, name):
         values = values[np.isfinite(values)]
         if values.size:
             radius = (line.get_markersize() + line.get_markeredgewidth()) / 2
-            out.append((values.min(), values.max(), radius))
+            out.append((*within(values.min(), values.max()), radius))
     for collection in ax.collections:
         if not isinstance(collection, PathCollection):
             continue
@@ -194,7 +196,7 @@ def _point_extents(ax, name):
             area = sizes.max() if sizes.size else mpl.rcParams["lines.markersize"] ** 2
             widths = np.asarray(collection.get_linewidths(), float)
             radius = np.sqrt(area) / 2 + (widths.max() if widths.size else 0) / 2
-            out.append((values.min(), values.max(), radius))
+            out.append((*within(values.min(), values.max()), radius))
     return out
 
 
