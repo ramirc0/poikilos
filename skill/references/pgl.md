@@ -44,7 +44,8 @@ the room. A categorical axis
 (`categorical_x`, `categorical_y`, both for a heatmap) gets no line and no tick marks,
 only its labels, and keeps its limits; the value axis beside it then has no room past
 zero. `categorical_line=True` keeps the full-width line and the ticks. An axis with
-limits set by hand keeps its limits. The look alone gives
+limits set by hand keeps its limits. A twin axes (`twinx`) gets its own line and tick
+marks on the right. The look alone gives
 full-width lines and square tick ends.
 
 Do not call `despine` on this look. It offsets the spines by 10 pt and refits

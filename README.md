@@ -203,7 +203,7 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   marks, only its labels, 6 pt from the axes, and its limits are left alone. The value
   axis beside it then has no line to stand clear of, so data on zero sits on the edge
   of the axes with no room past it. `categorical_line=True` keeps the full-width line
-  and the tick marks. An axis whose limits were set by hand keeps them. Unlike `despine`, it does not move the spines. Call it after everything
+  and the tick marks. An axis whose limits were set by hand keeps them. A twin axes (`twinx`) gets its own line and tick marks on the right. Unlike `despine`, it does not move the spines. Call it after everything
   is drawn.
 - `zero_line(ax, axis="y", **line_kwargs)` draws a bold line at zero, for
   values that change sign. It uses the frame color at twice the grid width.

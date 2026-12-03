@@ -1236,3 +1236,23 @@ def test_trim_spines_still_gives_contour_lines_room_past_zero():
         trim_spines(ax)
         assert min(ax.get_xlim()) < 0
     plt.close(fig)
+
+
+def test_trim_spines_gives_a_twin_axes_a_line_and_tick_marks_on_the_right():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.plot([0, 1, 2], [0, 1, 0])
+        twin = ax.twinx()
+        twin.plot([0, 1, 2], [0, 100, 50])
+        trim_spines(ax)
+        trim_spines(twin)
+        fig.canvas.draw()
+        assert twin.spines["right"].get_visible()
+        assert not twin.spines["left"].get_visible()
+        low, high = twin.spines["right"].get_bounds()
+        assert (low, high) == (min(twin.get_yticks()), max(twin.get_yticks()))
+        tick = twin.yaxis.get_major_ticks()[0]
+        assert tick.tick2line.get_visible() and tick.tick2line.get_markersize() > 0
+        # The first axes keeps its own line on the left.
+        assert ax.spines["left"].get_visible()
+    plt.close(fig)
