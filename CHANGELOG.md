@@ -26,9 +26,15 @@ and each theme's look.
   as tall as the axes as drawn, so beside a fixed-aspect image it matches the image.
 - A palette can name its default colormap (`cmap` in its roles), which sets
   `image.cmap`. `pgl` uses `pgl-blue` and `pgl-dark` uses `pgl-blue-dark`.
-- `poikilos.trim_spines(ax, categorical_x=False, categorical_y=False)` ends
-  each continuous axis line on its first and last tick, leaving the limits and
-  ticks alone. A categorical axis keeps its full-width line.
+- `poikilos.trim_spines(ax, categorical_x=False, categorical_y=False)` fits each
+  continuous axis to its data. The limits are the first and last tick, widened to
+  hold all the data, the axis line runs between the ticks and the tick marks get
+  round ends. An end tick is
+  the tick nearest the data's edge when that is within 15% of the spacing
+  between ticks, and otherwise the first tick beyond it. Data that falls exactly
+  on zero at the end of an axis keeps its tick at zero and the limit stands out
+  15% of a tick spacing past it. A
+  categorical axis and an axis with limits set by hand keep their limits. `colorbar` rounds its ticks too.
 - Theme `pgl-dark` and palette `pgl-dark`: the pgl cycle and look on warm
   black `#1e1b18`. The cycle keeps its hexes, and each color clears 3:1 on the
   background. `near_white` takes the place of `near_black`.

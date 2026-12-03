@@ -20,9 +20,15 @@ The frame color is black. The axis lines, `zero_line`, colorbar outlines and
 the leader lines of `label_points` use it. Colorbars keep their tick marks, as
 in seaborn.
 
-Call `pk.trim_spines(ax)` after everything is drawn and the limits are final.
-It ends each continuous axis line on its first and last tick, so a line never
-overhangs the end ticks. The look alone gives full-width lines.
+Call `pk.trim_spines(ax)` after everything is drawn. It fits each continuous axis
+to its data. The limits are the first and last tick, widened to hold all the data, the
+line runs between the ticks, and the tick marks get round ends. An end tick is the tick nearest the data's edge
+when that is within 15% of the spacing between ticks, and otherwise the first tick
+beyond the edge, so the line does not end under a bar, a marker or a line. Data that falls
+exactly on zero at the end of an axis, such as a bar chart's baseline, keeps its tick
+at zero and the limit stands out 15% of a tick spacing past it. A categorical axis and an
+axis with limits set by hand keep their limits. The look alone gives full-width lines and square tick
+ends.
 
 Do not call `despine` on this look. It offsets the spines by 10 pt and refits
 the limits to the ticks. `label_points` works on any look.
