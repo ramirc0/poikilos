@@ -1,4 +1,5 @@
 import datetime as dt
+import warnings
 from itertools import combinations, pairwise
 
 import matplotlib as mpl
@@ -1320,6 +1321,20 @@ def test_trim_spines_keeps_line_markers_and_big_markers_inside():
         ):
             gaps, steps = _marker_gaps(ax, x, y, radius)
             assert min(gaps.values()) >= 0.15 * min(steps.values()) - 0.5
+    plt.close(fig)
+
+
+def test_trim_spines_ignores_marker_values_a_log_axis_cannot_show():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.scatter([0, 1, 10, 100], [1, 2, 3, 4])
+        ax.set_xscale("log")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            trim_spines(ax)
+        low, high = sorted(ax.get_xlim())
+        assert ax.spines["bottom"].get_bounds() == pytest.approx((1, 100))
+        assert 0.1 < low < 1 and 100 < high < 1000
     plt.close(fig)
 
 
