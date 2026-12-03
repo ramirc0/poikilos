@@ -92,7 +92,7 @@ import poikilos as pk
 
 pk.use(theme="zed", *, palette=None, rc=None, outlines=True)      # apply globally
 pk.context(theme="zed", *, palette=None, rc=None, outlines=True)  # with-block; restores rcParams on exit
-pk.rc_params(theme="zed", palette=None)            # dict, applies nothing
+pk.rc_params(theme="zed", palette=None, *, outlines=True)         # dict, applies nothing
 pk.THEMES                                    # name -> (look, palette)
 pk.PALETTES["rose-pine-dawn"].colors["love"] # palette colors as hex
 pk.PALETTES["plain"].cycle                   # cycle colors, in order
