@@ -133,19 +133,24 @@ def _data_interval(ax, name):
 
 
 def _filled_interval(ax, name):
-    """The extent along ``name`` of the filled shapes on ``ax``: bars, histograms, areas."""
-    to_data = ax.transData.inverted()
+    """The extent along ``name`` of the filled shapes: bars, histograms, areas.
+
+    Like :func:`_data_interval`, it covers ``ax`` and the axes that share its limits.
+    """
+    group = ax.get_shared_x_axes() if name == "x" else ax.get_shared_y_axes()
     lows, highs = [], []
-    for patch in ax.patches:
-        if patch.get_fill():
-            box = to_data.transform_bbox(patch.get_extents())
-            lows.append(box.x0 if name == "x" else box.y0)
-            highs.append(box.x1 if name == "x" else box.y1)
-    for collection in ax.collections:
-        if isinstance(collection, PolyCollection):
-            box = collection.get_datalim(ax.transData)
-            lows.append(box.x0 if name == "x" else box.y0)
-            highs.append(box.x1 if name == "x" else box.y1)
+    for other in group.get_siblings(ax):
+        to_data = other.transData.inverted()
+        for patch in other.patches:
+            if patch.get_fill():
+                box = to_data.transform_bbox(patch.get_extents())
+                lows.append(box.x0 if name == "x" else box.y0)
+                highs.append(box.x1 if name == "x" else box.y1)
+        for collection in other.collections:
+            if isinstance(collection, PolyCollection):
+                box = collection.get_datalim(other.transData)
+                lows.append(box.x0 if name == "x" else box.y0)
+                highs.append(box.x1 if name == "x" else box.y1)
     finite = [
         (lo, hi) for lo, hi in zip(lows, highs) if np.isfinite(lo) and np.isfinite(hi)
     ]
