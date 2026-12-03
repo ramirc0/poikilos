@@ -168,7 +168,7 @@ def render(theme):
         cols=3,
         subplot_titles=[title for row in PANELS for title in row],
         horizontal_spacing=0.13,
-        vertical_spacing=0.1,
+        vertical_spacing=0.13,
     )
     draw(fig, pk.PALETTES[palette].cycle, look, np.random.default_rng(0))
     fig.update_xaxes(showgrid=False, row=2, col=2)
