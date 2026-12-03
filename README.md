@@ -113,13 +113,17 @@ dawn.colors["love"]  # '#b4637a', by the palette's own name
 
 `pk.THEMES` maps each theme name to its `(look, palette)` pair.
 
-A palette sets root colors only: background, foreground, frame, ticks, grid,
-legend edge, boxplot median and mean, and the cycle. It may also set
-`scatter_edge`, the edge of scatter markers, and `outline`, the edge of every
-filled shape (scatter markers included, which take it over `scatter_edge`). A
-palette without them keeps matplotlib's default, the face color. Legend face, title,
+A palette sets root colors: background, foreground, frame, ticks, grid,
+legend edge, boxplot median and mean, and the cycle. Legend face, title,
 `savefig` and hatch colors inherit from those. An `rc=` override of a root
 color therefore carries through to them.
+
+A palette may also set optional roles. `scatter_edge` is the edge of scatter
+markers. A palette without it keeps matplotlib's default, the face color.
+`outline` is the edge of every filled shape. Scatter markers take it over
+`scatter_edge`. A palette without it leaves filled shapes without an edge.
+`cmap` names the default colormap, `image.cmap`. A palette without it keeps
+matplotlib's viridis.
 
 ### Plotly
 
