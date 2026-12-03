@@ -1142,6 +1142,17 @@ def test_colorbar_is_as_tall_as_the_image_and_has_no_outline():
     plt.close(other)
 
 
+def test_colorbar_has_no_grid_on_a_look_that_draws_one():
+    with pk.context("pgl"):
+        fig, ax = plt.subplots()
+        cbar = colorbar(ax.imshow(np.arange(4).reshape(2, 2)), ax)
+        fig.canvas.draw()
+        lines = cbar.ax.get_xgridlines() + cbar.ax.get_ygridlines()
+        assert lines
+        assert not any(line.get_visible() for line in lines)
+    plt.close(fig)
+
+
 def test_colorbar_defaults_to_the_mappables_axes_and_takes_kwargs():
     fig, ax = plt.subplots()
     cbar = colorbar(ax.imshow(np.arange(4).reshape(2, 2)), label="count")
