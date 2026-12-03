@@ -23,6 +23,7 @@ seaborn's `whitegrid` style with a bottom and a left axis line.
   cycle colors `#4c4c4c` runs from 2.0:1 (purple) to 5.9:1 (yellow). Boxplot boxes
   already take the text color. `pk.use("pgl", outlines=False)` turns it off, and so do
   `context` and `rc_params`.
+- Boxplot medians in the cycle's blue and means (the triangle) in its pink.
 - Legends without a frame.
 
 The frame color is black. The axis lines, `zero_line`, colorbar outlines and

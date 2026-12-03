@@ -366,3 +366,12 @@ def test_use_restores_outlines_after_a_theme_without_them():
     assert mpl.rcParams["patch.force_edgecolor"] is True
     pk.use("plain")
     assert mpl.rcParams["patch.force_edgecolor"] is False
+
+
+@pytest.mark.parametrize("theme", ["pgl", "pgl-dark"])
+def test_pgl_boxplots_take_a_blue_median_and_a_pink_mean(theme):
+    palette = pk.PALETTES[theme]
+    params = pk.rc_params(theme)
+    assert params["boxplot.medianprops.color"] == palette.colors["blue"]
+    assert params["boxplot.meanprops.markerfacecolor"] == palette.colors["pink"]
+    assert params["boxplot.meanprops.color"] == palette.colors["pink"]
