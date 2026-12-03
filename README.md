@@ -74,7 +74,8 @@ top. `use()`, `context()` and `rc_params()` all take both.
 `outlines=True` is on by default. A palette that names an outline color, as `pgl`
 and `pgl-dark` do, draws it around filled shapes: bars, histograms, areas and
 scatter markers, at 0.75 pt. `outlines=False` leaves them without an edge, as
-matplotlib does. Other themes have no outline, so the argument changes nothing for
+matplotlib does. For histograms, pass `histtype="stepfilled"`, so the outline
+follows the distribution's silhouette. The default `"bar"` outlines every bin. Other themes have no outline, so the argument changes nothing for
 them.
 
 ```python
@@ -127,7 +128,8 @@ by name. `template(theme)` builds a plotly template from the same theme, so
 interactive figures match the static ones. It reads matplotlib's defaults with
 the theme on top: fonts, colors, spines, inward or outward ticks, line widths,
 the cycle and `image.cmap` as the sequential colorscale. A palette's outline
-becomes the line around bars, histograms and scatter markers, and
+becomes the line around bars and scatter markers (plotly can only outline each
+histogram bin, so histograms get none), and
 `template(theme, outlines=False)` omits it. Sizes convert from points to CSS
 pixels at 96/72.
 

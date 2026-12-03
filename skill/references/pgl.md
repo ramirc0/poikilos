@@ -15,7 +15,8 @@ seaborn's `whitegrid` style with a bottom and a left axis line.
   0.8 pt.
 - Text and tick labels in seaborn's `#262626`, and the eight-color cycle below.
 - A 0.75 pt outline around filled shapes: bars, histograms, areas and scatter
-  markers. It is `#4c4c4c` on `pgl` and `#c0c0c0` on `pgl-dark`, which sits the same
+  markers. Pass `histtype="stepfilled"` to `ax.hist` so the outline follows the
+  distribution's silhouette; the default `"bar"` outlines every bin. It is `#4c4c4c` on `pgl` and `#c0c0c0` on `pgl-dark`, which sits the same
   lightness distance from `#1e1b18` as `#4c4c4c` does from white. The pale cycle
   colors need it: yellow at the histogram's 0.7 opacity is 1.30:1 against white. The
   outline is 8.6:1 against white (9.4:1 for `#c0c0c0` against `#1e1b18`), and against the
@@ -150,5 +151,7 @@ the axes, which is taller than a fixed-aspect image.
 
 The look leaves out two habits of some lab figures. Add them per call:
 
-- White gaps between histogram bars: `ax.hist(..., edgecolor="white")`.
+- White gaps between histogram bars: `ax.hist(..., edgecolor="white")`. The look outlines
+  histograms instead (`histtype="stepfilled"` for the silhouette), so this replaces the
+  outline for that plot.
 - Boxplot fliers drawn as `x`: `ax.boxplot(..., flierprops={"marker": "x"})`.

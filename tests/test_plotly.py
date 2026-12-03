@@ -98,13 +98,14 @@ def test_opacity_colormap_keeps_its_alpha_in_the_colorscale():
 @pytest.mark.parametrize(
     ("theme", "outline"), [("pgl", "#4c4c4c"), ("pgl-dark", "#c0c0c0")]
 )
-def test_pgl_outlines_bars_histograms_and_scatter_markers(theme, outline):
+def test_pgl_outlines_bars_and_scatter_markers(theme, outline):
     template = pkp.template(theme)
     width = 0.75 * 96 / 72
-    for kind in ("bar", "histogram"):
-        line = template.data[kind][0].marker.line
-        assert line.color == outline
-        assert line.width == pytest.approx(width)
+    line = template.data.bar[0].marker.line
+    assert line.color == outline
+    assert line.width == pytest.approx(width)
+    # plotly can only outline each bin, so histograms stay without an edge.
+    assert not template.data.histogram
     marker_line = template.data.scatter[0].marker.line
     assert marker_line.color == outline
     assert marker_line.width == pytest.approx(width)
