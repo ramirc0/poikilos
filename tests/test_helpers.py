@@ -9,6 +9,7 @@ import pytest
 from matplotlib.colors import to_rgb, to_rgba
 from matplotlib.markers import CapStyle
 from matplotlib.patches import BoxStyle
+from matplotlib.ticker import NullLocator
 from matplotlib.transforms import Bbox
 
 import poikilos as pk
@@ -1013,6 +1014,25 @@ def test_trim_spines_on_a_single_value_and_an_empty_axes():
             assert limits[0] < 1 < limits[1]
         assert empty.spines["bottom"].get_bounds() == (0, 1)
     plt.close(fig)
+
+
+def test_trim_spines_leaves_an_axis_without_ticks_alone():
+    for hide in (
+        lambda axis: axis.set_ticks([]),
+        lambda axis: axis.set_major_locator(NullLocator()),
+    ):
+        with pk.context("pgl"):
+            fig, ax = _pgl_axes()
+            ax.plot([0, 1, 2], [1, 3, 2])
+            hide(ax.xaxis)
+            before = ax.get_xlim()
+            trim_spines(ax)
+            assert ax.get_xlim() == before
+            assert ax.spines["bottom"].get_bounds() is None
+            assert not len(ax.get_xticks())
+            # The axis that has ticks is still fitted.
+            assert ax.spines["left"].get_bounds() == (1, 3)
+        plt.close(fig)
 
 
 def test_trim_spines_follows_an_inverted_axis_and_repeats_to_the_same_fit():

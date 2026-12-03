@@ -194,12 +194,16 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
 
     # A single value has no extent to widen by, so widen by its own size, or a decade.
     pad = 0.5 * span or 0.5 * max(abs(s_low), 1.0)
+    first = last = None
     # Query the locator over a wider view until ticks fall on both sides of the data.
     for _ in range(8):
         wide = np.ravel(transform.inverted().transform([s_low - pad, s_high + pad]))
         set_lim(*sorted(wide), auto=None)
         ticks = np.asarray(axis.get_major_locator()(), float)
         ticks = np.unique(ticks[np.isfinite(ticks)])
+        if not ticks.size:
+            # Nothing to end the line on, such as after set_ticks([]).
+            break
         s_ticks = np.ravel(transform.transform(ticks))
         step = np.median(np.diff(s_ticks)) if s_ticks.size > 1 else 1.0
         first, last = (
