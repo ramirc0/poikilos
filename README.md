@@ -265,9 +265,10 @@ pk.trim_spines(ax, categorical_x=True)  # call last; the categories get no line 
 Heatmaps pass both axes to `trim_spines` (`categorical_x=True, categorical_y=True`),
 which leaves labels only, and turn the grid off (`ax.grid(False)`). The look registers opacity colormaps built from
 the cycle: `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`, `pgl-red`,
-`pgl-green`, `pgl-purple` and `pgl-orange` fade one color in from transparent,
-reach it 60% of the way up and deepen it to a dark shade of the same hue, for
-strictly positive data. Give consecutive heatmaps consecutive maps. On a dark
+`pgl-green`, `pgl-purple` and `pgl-orange` start from a faint tint of one color,
+fade it in and deepen it to a dark shade of the same hue, for strictly positive
+data. Lightness changes evenly along each map, and the lowest value stands out from
+the background, so it is not mistaken for missing data. Give consecutive heatmaps consecutive maps. On a dark
 background use the `-dark` twins (`pgl-blue-dark`), which end in a pale tint.
 `pgl-diverging` runs the blue through a transparent middle to the pink, for data
 centered on zero. The theme sets the default: `pgl-blue` or `pgl-blue-dark`.

@@ -90,8 +90,9 @@ def test_colormapped_traces_take_the_theme_colormap():
 def test_opacity_colormap_keeps_its_alpha_in_the_colorscale():
     with pk.context("pgl"):
         scale = pkp.template("pgl").layout.colorscale.sequential
-    assert scale[0][1].startswith("rgba(") and scale[0][1].endswith(", 0.0)")
-    assert scale[6][1] == "#3891e9"
+    # The lowest stop is a faint tint, not opaque and not transparent.
+    assert scale[0][1].startswith("rgba(")
+    assert 0 < float(scale[0][1].rstrip(")").split(", ")[-1]) < 1
     assert scale[-1][1] != "#3891e9"
 
 

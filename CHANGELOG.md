@@ -23,9 +23,10 @@ and each theme's look.
   its background. Pale fills such as yellow at 0.7 opacity (1.30:1 on white) otherwise
   fade into the page. Other themes are unchanged.
 - Colormaps `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`, `pgl-red`,
-  `pgl-green`, `pgl-purple` and `pgl-orange` fade one cycle color in from
-  transparent, reach it 60% of the way up and deepen it to a dark shade of the
-  same hue. Their `-dark` twins end in a pale tint instead, for dark
+  `pgl-green`, `pgl-purple` and `pgl-orange` start from a faint tint of one
+  cycle color, fade it in and deepen it to a dark shade of the same hue, with
+  lightness changing evenly along the map. The lowest value stands out from the
+  background, so it is not mistaken for missing data. Their `-dark` twins end in a pale tint instead, for dark
   backgrounds. `pgl-diverging` runs the blue through a transparent middle to
   the pink. They are registered with matplotlib on import, and the plotly
   template keeps their alpha.
