@@ -1283,18 +1283,26 @@ def _marker_gaps(ax, xs, ys, radius_pt):
     return gaps, steps
 
 
-def test_trim_spines_keeps_scatter_points_whole_inside_the_axes_with_room():
-    xs, ys = [0.02, 0.5, 0.9], [0.0097, 0.5, 0.85]  # one point nearly on y = 0
+def test_trim_spines_extends_the_limits_past_every_marker_without_moving_the_ticks():
+    xs, ys = [0.02, 0.5, 0.9, 0.27, 0.6], [0.0097, 0.5, 0.85, 0.93, 0.73]
     with pk.context("pgl"):
-        fig, ax = _pgl_axes()
-        ax.scatter(xs, ys, s=36)
-        trim_spines(ax)
-        gaps, steps = _marker_gaps(ax, xs, ys, 3)
-        # At least 5% of a tick spacing between the marker's edge and the end of each axis.
-        assert gaps["left"] >= 0.05 * steps["x"] and gaps["right"] >= 0.05 * steps["x"]
-        assert gaps["bottom"] >= 0.05 * steps["y"] and gaps["top"] >= 0.05 * steps["y"]
-        # The point near zero pushed the axis past it, onto a tick below.
-        assert min(ax.get_ylim()) < 0
+        fig, (marked, bare) = plt.subplots(1, 2, figsize=(8, 3))
+        marked.scatter(xs, ys, s=36)
+        bare.plot(xs, ys, linestyle="none")  # the same data, with no markers
+        trim_spines(marked)
+        trim_spines(bare)
+        for name in ("get_xticks", "get_yticks"):
+            assert list(getattr(marked, name)()) == list(getattr(bare, name)())
+        for side in ("bottom", "left"):
+            assert marked.spines[side].get_bounds() == bare.spines[side].get_bounds()
+        gaps, steps = _marker_gaps(marked, xs, ys, 3)
+        # 15% of a tick spacing between each marker's edge and the edge of the axes.
+        assert gaps["left"] >= 0.15 * steps["x"] - 0.5
+        assert gaps["bottom"] >= 0.15 * steps["y"] - 0.5
+        assert gaps["right"] >= 0.15 * steps["x"] - 0.5
+        assert gaps["top"] >= 0.15 * steps["y"] - 0.5
+        # The point near zero sits at the line's end, with the axes past it.
+        assert min(marked.get_ylim()) < 0 and marked.spines["left"].get_bounds()[0] == 0
     plt.close(fig)
 
 
@@ -1311,7 +1319,7 @@ def test_trim_spines_keeps_line_markers_and_big_markers_inside():
             (big, [0, 1, 2], [0, 1, 0], 10),
         ):
             gaps, steps = _marker_gaps(ax, x, y, radius)
-            assert min(gaps.values()) >= 0.05 * min(steps.values())
+            assert min(gaps.values()) >= 0.15 * min(steps.values()) - 0.5
     plt.close(fig)
 
 
