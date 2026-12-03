@@ -55,8 +55,9 @@ later and matplotlib 3.11 or later.
 8. **pgl look: never call `despine`; call `pk.trim_spines(ax)` last on every
    axes.** `despine` offsets the spines and refits the limits. `trim_spines` fits
    each continuous axis to its data (end ticks within 15% of a tick spacing of its
-   edge, or one beyond; room past a zero baseline) and rounds the tick ends. Pass `categorical_x=True` for a
-   categorical axis, which keeps its full-width line. Hide both spines on heatmaps, and color them with the `pgl-*`
+   edge, or one beyond; room past a zero line) and rounds the tick ends. Pass
+   `categorical_x=True` (or `categorical_y=True`) for a categorical axis, which
+   gets no line and no tick marks, only labels; heatmaps pass both. Color heatmaps with the `pgl-*`
    colormaps: consecutive maps (blue, yellow, pink, ...) for positive data (the
    `-dark` twins on `pgl-dark`), `pgl-diverging` for data centered on zero, and
    `pk.colorbar(image, ax)` for the colorbar. Apply the categorical-axis,
@@ -98,7 +99,7 @@ pk.despine(ax, categorical_x=False, categorical_y=False, offset=10)
 pk.fit_legend(fig)                           # grow fig so outside legends keep the axes size
 pk.label_points(ax, points, labels, offsets=None, leader=True, **text_kwargs)
 pk.save_figure(fig, path, formats=("svg", "png"), **savefig_kwargs)  # -> paths, in order
-pk.trim_spines(ax, categorical_x=False, categorical_y=False)  # pgl: fit each axis to its data, round the ticks
+pk.trim_spines(ax, categorical_x=False, categorical_y=False, categorical_line=False)  # pgl: fit each axis to its data, round the ticks
 pk.colorbar(mappable, ax=None, width=0.045, pad=0.04)  # no outline, as tall as the heatmap
 pk.zero_line(ax, axis="y", **line_kwargs)    # bold y = 0 line; "x" or "both"
 ```

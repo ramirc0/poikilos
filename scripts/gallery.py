@@ -131,10 +131,7 @@ def render(theme):
                         axis.grid(False)
                 if name == "band":
                     pk.zero_line(ax)
-                if name == "heatmap":
-                    ax.spines[["left", "bottom"]].set_visible(False)
-                else:
-                    pk.trim_spines(ax, categorical_x=cat_x, categorical_y=cat_y)
+                pk.trim_spines(ax, categorical_x=cat_x, categorical_y=cat_y)
             else:
                 for axis, cat in ((ax.xaxis, cat_x), (ax.yaxis, cat_y)):
                     if cat:
