@@ -38,6 +38,7 @@ def test_public_api():
         "lilaq",
         "lilaq-moon",
         "pgl",
+        "pgl-dark",
         "zed",
     ]
 

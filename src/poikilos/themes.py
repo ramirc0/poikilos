@@ -127,6 +127,7 @@ THEMES = MappingProxyType(
         "lilaq": ("lilaq", "lilaq"),
         "lilaq-moon": ("lilaq", "lilaq-moon"),
         "pgl": ("pgl", "pgl"),
+        "pgl-dark": ("pgl", "pgl-dark"),
         "zed": ("zed", "zed"),
     }
 )

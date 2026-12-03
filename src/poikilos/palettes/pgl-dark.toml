@@ -1,0 +1,27 @@
+# The pgl cycle on a warm near-black background. The cycle keeps its light-mode hexes: every
+# color clears 3:1 on the background (purple is the lowest at 3.99). The extended colors keep
+# their names and hexes too, and their roles swap: light_gray is the prominent gray here and
+# dark_gray recedes into context. near_white is the dark-mode counterpart of near_black.
+[colors]
+blue = "#3891e9"
+yellow = "#f5d547"
+pink = "#ff7fb0"
+cyan = "#66e1df"
+red = "#e45352"
+green = "#7bd07f"
+purple = "#b753b1"
+orange = "#fea548"
+light_gray = "#a2a2a2"
+dark_gray = "#555555"
+near_white = "#f5f2ee"
+
+[roles]
+background = "#1e1b18"
+foreground = "#e6e3df"
+frame = "white"
+ticks = "#e6e3df"
+grid = "#3c3834"
+legend_edge = "#3c3834"
+median = "orange"
+mean = "green"
+cycle = ["blue", "yellow", "pink", "cyan", "red", "green", "purple", "orange"]
