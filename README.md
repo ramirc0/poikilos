@@ -11,7 +11,7 @@ look takes any palette.
 | `plain`, `plain-dark` | plain | matplotlib's tab10 on white or `#242424` |
 | `rose-pine`, `rose-pine-moon`, `rose-pine-dawn` | plain | [Rosé Pine](https://rosepinetheme.com) |
 | `lilaq`, `lilaq-moon` | lilaq | [lilaq](https://lilaq.org) 0.6.0, default and moon |
-| `pgl`, `pgl-dark` | pgl | seaborn's whitegrid greys on white, or the same cycle on warm black `#1e1b18`; the lab's eight-color pastel cycle |
+| `pgl`, `pgl-dark` | pgl | seaborn's whitegrid greys with trimmed axis lines on white, or the same cycle on warm black `#1e1b18`; the lab's eight-color pastel cycle |
 | `zed` | zed | Illustrator's CMYK swatches, warm black `#231F20` |
 
 | Light | Dark |
@@ -165,6 +165,15 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   `path.svg` and `path.png`, or one file per entry in `formats`. It drops a
   suffix that names a format, such as `.svg` or `.pdf`, and keeps any other
   dots, so `x.curve` gives `x.curve.svg` and `x.curve.png`.
+- `colorbar(mappable, ax=None, *, width=0.045, pad=0.04, **kwargs)` adds a
+  colorbar without an outline, as tall as the axes as drawn. `fig.colorbar` is
+  as tall as the box the layout gave the axes, so beside a fixed-aspect image
+  such as `imshow`'s it ends up taller than the image.
+- `trim_spines(ax, categorical_x=False, categorical_y=False)` ends each
+  continuous axis line on its first and last tick, for looks that draw a
+  bottom and a left axis line (`pgl`). A categorical axis keeps its full-width
+  line. Unlike `despine`, it leaves the limits and the ticks alone. Call it
+  after the limits are final.
 - `zero_line(ax, axis="y", **line_kwargs)` draws a bold line at zero, for
   values that change sign. It uses the frame color at twice the grid width.
   `axis="x"` draws x = 0 and `"both"` draws both. The limits widen to include
@@ -208,14 +217,30 @@ cycle slot and beads dense lines. seaborn would also apply it unevenly.
 `scatterplot` and `pointplot` drop it. `lineplot` keeps it but leaves it out of
 the legend, and without `hue` takes the marker from the wrong cycle slot.
 
-**pgl.** The Programmable Genomics Laboratory's papers use seaborn's
-`whitegrid` without spines, with a dashed grid in place of tick marks. This look
-follows them. Never call `despine` on it, because that brings the spines back.
+**pgl.** The Programmable Genomics Laboratory's look: seaborn's `whitegrid`
+with a bottom and a left axis line, outward ticks on the side of the tick
+labels, and a dashed grid. Call
+`pk.trim_spines(ax)` last to end each continuous axis line on its end ticks.
+Never call `despine` on it, because that offsets the spines and refits the
+limits.
 
 ```python
 ax.xaxis.grid(False)  # categorical x; seaborn's categorical plots already do this
 pk.zero_line(ax)  # values change sign; axis="x" for x = 0
+pk.trim_spines(ax, categorical_x=True)  # call last; a categorical axis keeps its full line
 ```
+
+Heatmaps hide both axis lines (`ax.spines[["left", "bottom"]].set_visible(False)`)
+and the grid (`ax.grid(False)`). The look registers opacity colormaps built from
+the cycle: `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`, `pgl-red`,
+`pgl-green`, `pgl-purple` and `pgl-orange` fade one color in from transparent,
+reach it 60% of the way up and deepen it to a dark shade of the same hue, for
+strictly positive data. Give consecutive heatmaps consecutive maps. On a dark
+background use the `-dark` twins (`pgl-blue-dark`), which end in a pale tint.
+`pgl-diverging` runs the blue through a transparent middle to the pink, for data
+centered on zero. The theme sets the default: `pgl-blue` or `pgl-blue-dark`.
+Draw colorbars with `pk.colorbar(image, ax)`, which has no outline and is as
+tall as the heatmap.
 
 Heatmaps need `ax.grid(False)`. To sign positive tick labels on a scale that
 runs from − to +:

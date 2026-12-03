@@ -2,24 +2,30 @@
 
 Used by `pgl`. It follows the figures of the Programmable Genomics Laboratory,
 the Schreiber lab, such as those in the ledidi paper. Those figures are
-seaborn's `whitegrid` style with every spine removed.
+seaborn's `whitegrid` style with a bottom and a left axis line.
 
 ## What the look sets
 
 - Overpass at matplotlib's default sizes. The papers use Arial, the next font
   in the chain. Arimo follows it with Arial's metrics.
-- No spines and no tick marks. The grid takes their place. Tick labels stay,
-  7 pt from the data area.
-- A dashed `#cccccc` grid on both axes, below the data.
+- A bottom and a left axis line, 1 pt, and no top or right line. Ticks point
+  outward only, 4 pt long and 1 pt wide, so they sit on the same side of the
+  line as the tick labels.
+- A dashed `#cccccc` grid on both axes, below the data, at matplotlib's default
+  0.8 pt.
 - Text and tick labels in seaborn's `#262626`, and the eight-color cycle below.
 - Legends without a frame.
 
-The frame color is black although no spine draws. `zero_line`, colorbar
-outlines and the leader lines of `label_points` use it. Colorbars keep their
-tick marks, as in seaborn.
+The frame color is black. The axis lines, `zero_line`, colorbar outlines and
+the leader lines of `label_points` use it. Colorbars keep their tick marks, as
+in seaborn.
 
-Do not call `despine` on this look. It turns the left and bottom spines back
-on. `label_points` works on any look.
+Call `pk.trim_spines(ax)` after everything is drawn and the limits are final.
+It ends each continuous axis line on its first and last tick, so a line never
+overhangs the end ticks. The look alone gives full-width lines.
+
+Do not call `despine` on this look. It offsets the spines by 10 pt and refits
+the limits to the ticks. `label_points` works on any look.
 
 ## The palette
 
@@ -54,16 +60,22 @@ annotations, `dark_gray` (2.30:1) recedes into context, and `near_white`
 ```python
 ax.xaxis.grid(False)  # categorical x; seaborn's categorical plots already do this
 pk.zero_line(ax)  # values change sign; axis="x" for x = 0
+pk.trim_spines(ax, categorical_x=True)  # last call; categorical axes keep a full-width line
 ```
 
 - **Categorical axes.** Bar charts and boxplots keep only the grid on the
   value axis. Call `ax.xaxis.grid(False)` for vertical bars and
   `ax.yaxis.grid(False)` for horizontal ones. seaborn's `barplot`, `boxplot`
-  and other categorical plots do this already. Plain `ax.bar` does not.
-- **Heatmaps.** Call `ax.grid(False)`, or the grid draws over the image.
+  and other categorical plots do this already. Plain `ax.bar` does not. Pass
+  `categorical_x=True` (or `categorical_y=True` for horizontal bars) to
+  `trim_spines`, so the categorical line spans the full width instead of
+  stopping at the first and last category.
+- **Heatmaps.** Call `ax.grid(False)`, or the grid draws over the image, and
+  hide both axis lines with `ax.spines[["left", "bottom"]].set_visible(False)`.
+  The ticks stay. Pick the colormap as below.
 - **Zero line.** When values change sign, `pk.zero_line(ax)` draws y = 0 in
   solid black at twice the grid width, 1.6 pt. Pass `axis="x"` for x = 0. The
-  limits widen to include zero.
+  limits widen to include zero, so call it before `trim_spines`.
 - **Signed tick labels.** On a scale that runs from − to +, sign the positive
   labels too:
 
@@ -82,6 +94,38 @@ ax.xaxis.set_major_formatter(SignedFormatter())
 
 It keeps matplotlib's formatting, so `+1.50` sits next to `−0.50`. A
 `"{:+g}"` format would drop the trailing zeros. Zero stays unsigned.
+
+## Colormaps
+
+The look registers colormaps from the cycle. The theme picks the default, `pgl-blue`
+on `pgl` and `pgl-blue-dark` on `pgl-dark`.
+
+- **Strictly positive data:** `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`,
+  `pgl-red`, `pgl-green`, `pgl-purple`, `pgl-orange`, in cycle order. A figure
+  with several heatmaps gives them consecutive maps: the first blue, the second
+  yellow, the third pink. Each map fades its color in from fully transparent, so
+  the lowest values take the background. It reaches the palette color 60% of the
+  way up, then deepens it to a dark shade of the same hue (OKLCH lightness 0.40).
+  On white that end has 8.7:1 to 10.1:1 contrast, where the palette color alone had
+  1.45:1 (yellow) to 3.28:1 (blue).
+- **On a dark background** use the `-dark` twins, `pgl-blue-dark` and so on. They
+  fade in the same way but end in a pale tint of the hue instead (lightness 0.93),
+  because deepening toward black would run back into the background. The end has
+  13.7:1 to 14.3:1 contrast with `#1e1b18`.
+- **Data centered on zero:** `pgl-diverging` runs the cycle's blue through a
+  transparent middle to its pink. It serves both backgrounds. Center it with
+  `vmin=-m, vmax=m`.
+
+```python
+suffix = ""  # "-dark" on pgl-dark
+for ax, name in zip(axes, ["blue", "yellow", "pink"]):
+    image = ax.imshow(data, cmap=f"pgl-{name}{suffix}")
+    pk.colorbar(image, ax)
+```
+
+Draw a colorbar with `pk.colorbar(image, ax)`, not `fig.colorbar`. It has no outline,
+and it is as tall as the heatmap. `fig.colorbar` is as tall as the box the layout gave
+the axes, which is taller than a fixed-aspect image.
 
 ## Known differences
 

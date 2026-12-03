@@ -15,12 +15,30 @@ and each theme's look.
 
 ### Added
 
+- Colormaps `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`, `pgl-red`,
+  `pgl-green`, `pgl-purple` and `pgl-orange` fade one cycle color in from
+  transparent, reach it 60% of the way up and deepen it to a dark shade of the
+  same hue. Their `-dark` twins end in a pale tint instead, for dark
+  backgrounds. `pgl-diverging` runs the blue through a transparent middle to
+  the pink. They are registered with matplotlib on import, and the plotly
+  template keeps their alpha.
+- `poikilos.colorbar(mappable, ax=None)` adds a colorbar without an outline that is
+  as tall as the axes as drawn, so beside a fixed-aspect image it matches the image.
+- A palette can name its default colormap (`cmap` in its roles), which sets
+  `image.cmap`. `pgl` uses `pgl-blue` and `pgl-dark` uses `pgl-blue-dark`.
+- `poikilos.trim_spines(ax, categorical_x=False, categorical_y=False)` ends
+  each continuous axis line on its first and last tick, leaving the limits and
+  ticks alone. A categorical axis keeps its full-width line.
 - Theme `pgl-dark` and palette `pgl-dark`: the pgl cycle and look on warm
   black `#1e1b18`. The cycle keeps its hexes, and each color clears 3:1 on the
   background. `near_white` takes the place of `near_black`.
 
 ### Changed
 
+- The `pgl` look draws a bottom and a left axis line with outward ticks, in place
+  of no spines and no ticks, and its default colormap is `pgl-blue` (`pgl-blue-dark` on `pgl-dark`). The plotly
+  template shows the same lines and outward ticks, but plotly cannot trim an
+  axis line to its ticks.
 - The `pgl` cycle is now eight pastel colors (blue, yellow, pink, cyan, red,
   green, purple, orange) in place of tab10. The palette also names
   `light_gray`, `dark_gray` and `near_black` for context, baselines and text;

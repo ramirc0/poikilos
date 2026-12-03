@@ -62,12 +62,16 @@ def draw(axes, look, rng):
     ax.set(title="Histograms", xlabel="value", ylabel="count")
 
     ax = axes["heatmap"]
-    image = ax.imshow(rng.uniform(0, 1, (4, 6)), cmap="viridis")
+    # None takes the look's own colormap: viridis, or pgl-blue on the pgl themes.
+    image = ax.imshow(rng.uniform(0, 1, (4, 6)))
     ax.set(title="Heatmap", xticks=range(6), yticks=range(4))
     ax.set_xticklabels(list("ABCDEF"))
     ax.set_yticklabels(["w", "x", "y", "z"])
     ax.grid(False)
-    ax.figure.colorbar(image, ax=ax)
+    if look == "pgl":
+        pk.colorbar(image, ax)
+    else:
+        ax.figure.colorbar(image, ax=ax)
 
     ax = axes["box"]
     ax.boxplot(
@@ -121,6 +125,10 @@ def render(theme):
                         axis.grid(False)
                 if name == "band":
                     pk.zero_line(ax)
+                if name == "heatmap":
+                    ax.spines[["left", "bottom"]].set_visible(False)
+                else:
+                    pk.trim_spines(ax, categorical_x=cat_x, categorical_y=cat_y)
             else:
                 for axis, cat in ((ax.xaxis, cat_x), (ax.yaxis, cat_y)):
                     if cat:

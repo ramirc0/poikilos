@@ -11,7 +11,15 @@ from matplotlib.patches import BoxStyle
 from matplotlib.transforms import Bbox
 
 import poikilos as pk
-from poikilos import despine, fit_legend, label_points, save_figure, zero_line
+from poikilos import (
+    colorbar,
+    despine,
+    fit_legend,
+    label_points,
+    save_figure,
+    trim_spines,
+    zero_line,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -739,4 +747,66 @@ def test_zero_line_rejects_unknown_axis():
     fig, ax = plt.subplots()
     with pytest.raises(ValueError, match="axis must be"):
         zero_line(ax, "z")
+    plt.close(fig)
+
+
+def test_trim_spines_ends_each_line_on_its_end_ticks():
+    with pk.context("pgl"):
+        fig, ax = plt.subplots(figsize=(4, 3))
+        ax.plot([0, 10], [0, 3])
+        ax.set(xlim=(-0.4, 10.4), ylim=(-0.15, 3.2))
+        trim_spines(ax)
+        for axis, side in ((ax.xaxis, "bottom"), (ax.yaxis, "left")):
+            lo, hi = sorted(axis.get_view_interval())
+            ticks = [t for t in axis.get_majorticklocs() if lo <= t <= hi]
+            assert ax.spines[side].get_bounds() == (min(ticks), max(ticks))
+        assert ax.get_xlim() == (-0.4, 10.4)
+        assert ax.get_ylim() == (-0.15, 3.2)
+    plt.close(fig)
+
+
+def test_trim_spines_keeps_categorical_lines_full_width():
+    with pk.context("pgl"):
+        fig, ax = plt.subplots(figsize=(4, 3))
+        ax.bar(list("abcd"), [3, 1, 4, 2])
+        trim_spines(ax, categorical_x=True)
+        assert ax.spines["bottom"].get_bounds() is None
+        assert ax.spines["left"].get_bounds() is not None
+    plt.close(fig)
+
+
+def test_trim_spines_follows_an_inverted_axis():
+    with pk.context("pgl"):
+        fig, ax = plt.subplots(figsize=(4, 3))
+        ax.plot([0, 10], [0, 3])
+        ax.invert_xaxis()
+        trim_spines(ax)
+        low, high = ax.spines["bottom"].get_bounds()
+        assert low < high
+    plt.close(fig)
+
+
+def test_colorbar_is_as_tall_as_the_image_and_has_no_outline():
+    fig, ax = plt.subplots(figsize=(5, 4))
+    image = ax.imshow(np.arange(48).reshape(6, 8))
+    cbar = colorbar(image, ax)
+    fig.canvas.draw()
+    assert cbar.ax.get_window_extent().height == pytest.approx(
+        ax.get_window_extent().height
+    )
+    assert not cbar.outline.get_visible()
+    # The default colorbar is taller than a fixed-aspect image.
+    other = plt.figure(figsize=(5, 4))
+    other_ax = other.subplots()
+    other_cbar = other.colorbar(other_ax.imshow(np.arange(48).reshape(6, 8)), ax=other_ax)
+    other.canvas.draw()
+    assert other_cbar.ax.get_window_extent().height > other_ax.get_window_extent().height
+    plt.close(fig)
+    plt.close(other)
+
+
+def test_colorbar_defaults_to_the_mappables_axes_and_takes_kwargs():
+    fig, ax = plt.subplots()
+    cbar = colorbar(ax.imshow(np.arange(4).reshape(2, 2)), label="count")
+    assert cbar.ax.get_ylabel() == "count"
     plt.close(fig)

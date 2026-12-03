@@ -61,9 +61,12 @@ def test_import_does_not_load_plotly():
     subprocess.run([sys.executable, "-c", code], check=True)
 
 
-def test_pgl_hides_ticks_and_dashes_the_grid():
-    for axis in (pkp.template("pgl").layout.xaxis, pkp.template("pgl").layout.yaxis):
-        assert axis.ticks == ""
+@pytest.mark.parametrize("theme", ["pgl", "pgl-dark"])
+def test_pgl_draws_outward_ticks_and_dashes_the_grid(theme):
+    for axis in (pkp.template(theme).layout.xaxis, pkp.template(theme).layout.yaxis):
+        assert axis.showline
+        assert not axis.mirror
+        assert axis.ticks == "outside"
         assert axis.showgrid
         assert axis.griddash == "dash"
 
@@ -82,3 +85,11 @@ def test_colormapped_traces_take_the_theme_colormap():
     sequential = template.layout.colorscale.sequential
     for kind in ("heatmap", "contour", "histogram2d", "histogram2dcontour"):
         assert template.data[kind][0].colorscale == sequential
+
+
+def test_opacity_colormap_keeps_its_alpha_in_the_colorscale():
+    with pk.context("pgl"):
+        scale = pkp.template("pgl").layout.colorscale.sequential
+    assert scale[0][1].startswith("rgba(") and scale[0][1].endswith(", 0.0)")
+    assert scale[6][1] == "#3891e9"
+    assert scale[-1][1] != "#3891e9"

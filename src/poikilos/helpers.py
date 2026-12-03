@@ -103,6 +103,75 @@ def despine(ax, categorical_x=False, categorical_y=False, offset=10):
             artist.set_clip_on(False)
 
 
+def trim_spines(ax, categorical_x=False, categorical_y=False):
+    """End each continuous axis line on its first and last tick.
+
+    For looks that draw a bottom and a left axis line, such as ``pgl``. The line
+    of a continuous axis spans the ticks inside the view limits, so it does not
+    overhang the end ticks. A categorical axis keeps its full-width line. The
+    limits and the ticks stay as they are, unlike :func:`despine`, which also
+    offsets the spines and refits the limits.
+
+    Call after everything on the figure is drawn and the limits are final,
+    titles and legends included. The figure is laid out first, so the ticks fit
+    the axes size after layout. Changing the limits or the ticks afterward
+    leaves the line where this call put it.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes to style.
+    categorical_x : bool, default False
+        Keep the bottom line at full width (bar charts, heatmaps).
+    categorical_y : bool, default False
+        Keep the left line at full width (horizontal bars, heatmaps).
+    """
+    ax.get_figure(root=True).draw_without_rendering()
+    for axis, spine, categorical in [
+        (ax.xaxis, ax.spines["bottom"], categorical_x),
+        (ax.yaxis, ax.spines["left"], categorical_y),
+    ]:
+        if categorical:
+            continue
+        lo, hi = sorted(axis.get_view_interval())
+        slack = 1e-9 * (hi - lo)
+        ticks = [t for t in axis.get_majorticklocs() if lo - slack <= t <= hi + slack]
+        if ticks:
+            spine.set_bounds(min(ticks), max(ticks))
+
+
+def colorbar(mappable, ax=None, *, width=0.045, pad=0.04, **kwargs):
+    """Add a colorbar as tall as its axes, without an outline.
+
+    ``fig.colorbar(im, ax=ax)`` is as tall as the box the layout gave the axes. An axes
+    with a fixed aspect, such as the one ``imshow`` makes, draws smaller than that box,
+    so the colorbar ends up taller than the image. This one sits in an inset beside the
+    axes as it is drawn, so its height is the image's.
+
+    Parameters
+    ----------
+    mappable : matplotlib.cm.ScalarMappable
+        What the colorbar describes, e.g. the image ``ax.imshow`` returns.
+    ax : matplotlib.axes.Axes, optional
+        Axes the colorbar sits beside. Defaults to the mappable's own axes.
+    width : float, default 0.045
+        Width of the colorbar, as a fraction of the axes' width.
+    pad : float, default 0.04
+        Gap between the axes and the colorbar, as a fraction of the axes' width.
+    **kwargs
+        Passed to ``Figure.colorbar`` (e.g. ``label=``, ``ticks=``).
+
+    Returns
+    -------
+    matplotlib.colorbar.Colorbar
+    """
+    ax = mappable.axes if ax is None else ax
+    cax = ax.inset_axes([1 + pad, 0, width, 1])
+    cbar = ax.get_figure(root=True).colorbar(mappable, cax=cax, **kwargs)
+    cbar.outline.set_visible(False)
+    return cbar
+
+
 def fit_legend(fig):
     """Grow ``fig`` so legends outside the axes stop shrinking them.
 

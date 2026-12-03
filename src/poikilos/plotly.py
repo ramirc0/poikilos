@@ -24,6 +24,14 @@ _DASHES = {
 }
 
 
+def _css(rgba):
+    """A colormap entry as plotly takes it: hex, or ``rgba(...)`` when it is not opaque."""
+    red, green, blue, alpha = rgba
+    if alpha == 1:
+        return to_hex(rgba)
+    return f"rgba({round(255 * red)}, {round(255 * green)}, {round(255 * blue)}, {alpha})"
+
+
 def template(theme="zed", *, palette=None):
     """Return a plotly template that draws like a theme.
 
@@ -123,7 +131,7 @@ def template(theme="zed", *, palette=None):
 
     weight = rc["axes.titleweight"]
     cmap = mpl.colormaps[rc["image.cmap"]]
-    sequential = [[x, to_hex(cmap(x))] for x in np.linspace(0, 1, 11)]
+    sequential = [[x, _css(cmap(x))] for x in np.linspace(0, 1, 11)]
     marker_edge = rc["scatter.edgecolors"]
     layout = {
         "font": {
