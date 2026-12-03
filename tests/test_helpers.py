@@ -803,17 +803,39 @@ def test_trim_spines_ends_ticks_and_line_on_the_limits():
 
 
 def test_trim_spines_gives_data_that_falls_on_zero_room_past_it():
-    # A bar chart's baseline: the tick and the line stay at zero, the limit stands out.
+    # A line that starts at zero: the tick and the line stay at zero, the limit stands out.
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.plot([0, 1, 2], [0, 1, 2])
+        trim_spines(ax)
+        for name in ("x", "y"):
+            axis, spine, (low, _) = _fitted(ax, name)
+            ticks = axis.get_majorticklocs()
+            assert low == pytest.approx(-0.15 * (ticks[1] - ticks[0]))
+            assert spine.get_bounds()[0] == 0
+            assert 0 in ticks
+    plt.close(fig)
+
+
+def test_trim_spines_gives_a_bar_baseline_no_room_when_the_categories_have_no_line():
     with pk.context("pgl"):
         fig, ax = _pgl_axes()
         ax.bar(list("abc"), [3.2, 1.4, 4.8])
         trim_spines(ax, categorical_x=True)
-        ticks = ax.get_yticks()
         low, high = sorted(ax.get_ylim())
-        assert low == pytest.approx(-0.15 * (ticks[1] - ticks[0]))
+        assert low == 0
         assert ax.spines["left"].get_bounds()[0] == 0
-        assert 0 in ticks
         assert high > 4.8
+    plt.close(fig)
+
+
+def test_trim_spines_keeps_the_room_past_zero_when_the_category_line_is_kept():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.bar(list("abc"), [3.2, 1.4, 4.8])
+        trim_spines(ax, categorical_x=True, categorical_line=True)
+        ticks = ax.get_yticks()
+        assert min(ax.get_ylim()) == pytest.approx(-0.15 * (ticks[1] - ticks[0]))
     plt.close(fig)
 
 
@@ -837,16 +859,49 @@ def test_trim_spines_gives_no_room_past_a_tick_that_only_nearly_holds_the_data()
     assert y_bounds[0] == 0
 
 
-def test_trim_spines_leaves_a_categorical_axis_alone():
+def test_trim_spines_gives_a_categorical_axis_no_line_and_no_tick_marks():
     with pk.context("pgl"):
         fig, ax = _pgl_axes()
         ax.bar(list("abcd"), [3, 1, 4, 2])
         fig.canvas.draw()
         before = ax.get_xlim()
         trim_spines(ax, categorical_x=True)
+        fig.canvas.draw()
         assert ax.get_xlim() == before
+        assert not ax.spines["bottom"].get_visible()
+        assert ax.spines["left"].get_visible()
+        tick = ax.xaxis.get_major_ticks()[0]
+        assert tick.tick1line.get_markersize() == 0
+        assert [t.get_text() for t in ax.get_xticklabels()] == list("abcd")
+        # The value axis keeps its line and its round ticks.
+        assert ax.yaxis.get_major_ticks()[0].tick1line.get_markersize() > 0
+    plt.close(fig)
+
+
+def test_trim_spines_does_the_same_for_a_categorical_y_axis_and_for_both():
+    with pk.context("pgl"):
+        fig, (bars, heat) = plt.subplots(1, 2, figsize=(6, 3))
+        bars.barh(list("abc"), [3, 1, 4])
+        heat.imshow(np.arange(12).reshape(3, 4))
+        trim_spines(bars, categorical_y=True)
+        trim_spines(heat, categorical_x=True, categorical_y=True)
+        assert not bars.spines["left"].get_visible()
+        assert min(bars.get_xlim()) == 0
+        assert not heat.spines["bottom"].get_visible()
+        assert not heat.spines["left"].get_visible()
+        assert heat.xaxis.get_major_ticks()[0].tick1line.get_markersize() == 0
+        assert heat.yaxis.get_major_ticks()[0].tick1line.get_markersize() == 0
+    plt.close(fig)
+
+
+def test_trim_spines_keeps_a_categorical_line_and_its_ticks_when_asked():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.bar(list("abcd"), [3, 1, 4, 2])
+        trim_spines(ax, categorical_x=True, categorical_line=True)
+        assert ax.spines["bottom"].get_visible()
         assert ax.spines["bottom"].get_bounds() is None
-        assert ax.spines["left"].get_bounds() is not None
+        assert ax.xaxis.get_major_ticks()[0].tick1line.get_markersize() > 0
     plt.close(fig)
 
 

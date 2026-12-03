@@ -35,9 +35,12 @@ line runs between the ticks, and the tick marks get round ends. An end tick is t
 when that is within 15% of the spacing between ticks, and otherwise the first tick
 beyond the edge, so the line does not end under a bar, a marker or a line. Data that falls
 exactly on zero at the end of an axis, such as a bar chart's baseline, keeps its tick
-at zero and the limit stands out 15% of a tick spacing past it. A categorical axis and an
-axis with limits set by hand keep their limits. The look alone gives full-width lines and square tick
-ends.
+at zero and the limit stands out 15% of a tick spacing past it. A categorical axis
+(`categorical_x`, `categorical_y`, both for a heatmap) gets no line and no tick marks,
+only its labels, and keeps its limits; the value axis beside it then starts flush on
+zero, with no room past it. `categorical_line=True` keeps the full-width line, the ticks
+and that room. An axis with limits set by hand keeps its limits. The look alone gives
+full-width lines and square tick ends.
 
 Do not call `despine` on this look. It offsets the spines by 10 pt and refits
 the limits to the ticks. `label_points` works on any look.
@@ -88,11 +91,11 @@ pk.trim_spines(ax, categorical_x=True)  # call last
   `ax.yaxis.grid(False)` for horizontal ones. seaborn's `barplot`, `boxplot`
   and other categorical plots do this already. Plain `ax.bar` does not. Pass
   `categorical_x=True` (or `categorical_y=True` for horizontal bars) to
-  `trim_spines`, so the categorical line spans the full width instead of
-  stopping at the first and last category.
+  `trim_spines`: the categories then get no axis line and no tick marks, only
+  their labels, and a bar baseline sits on the edge of the axes.
 - **Heatmaps.** Call `ax.grid(False)`, or the grid draws over the image, and
-  hide both axis lines with `ax.spines[["left", "bottom"]].set_visible(False)`.
-  The ticks stay. Pick the colormap as below.
+  `pk.trim_spines(ax, categorical_x=True, categorical_y=True)`, which leaves the
+  labels with no lines or ticks. Pick the colormap as below.
 - **Zero line.** When values change sign, `pk.zero_line(ax)` draws y = 0 in
   solid black at twice the grid width, 1.6 pt. Pass `axis="x"` for x = 0. The
   limits widen to include zero, so call it before `trim_spines`.

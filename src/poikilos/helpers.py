@@ -112,6 +112,8 @@ def _unclip(ax):
 # How close an end tick may be to the data's edge before no tick past it is needed, and how
 # far a zero baseline's limit stands out, as a fraction of the spacing between ticks.
 _NEAR = 0.15
+# Distance in points from a categorical axis to its labels once the line and ticks are gone.
+_CATEGORY_PAD = 6
 
 
 def _data_interval(ax, name):
@@ -126,12 +128,16 @@ def _data_interval(ax, name):
     return (min(lows), max(highs)) if lows else None
 
 
-def _fit_axis(ax, name, categorical):
+def _fit_axis(ax, name, categorical, zero_room=True, line=False):
     """Fit one axis's limits, ticks and line to the data. See :func:`trim_spines`."""
     axis, side = (ax.xaxis, "bottom") if name == "x" else (ax.yaxis, "left")
     set_lim = ax.set_xlim if name == "x" else ax.set_ylim
     spine = ax.spines[side]
     if categorical:
+        if not line:
+            # The labels carry the categories: no line, and no tick marks to hang off it.
+            spine.set_visible(False)
+            ax.tick_params(axis=name, length=0, pad=_CATEGORY_PAD)
         return
     view = np.array(sorted(axis.get_view_interval()), float)
     extent = _data_interval(ax, name)
@@ -187,7 +193,7 @@ def _fit_axis(ax, name, categorical):
         last = ticks[s_ticks > s_high + slack].min(initial=ticks.max())
     # The limits hold all the data, so data past an end tick by up to 15% of a tick spacing is drawn, not cut.
     limits = [min(first, low), max(last, high)]
-    if axis.get_scale() == "linear":
+    if zero_room and axis.get_scale() == "linear":
         # Data that falls exactly on zero, at the end of the axis, gets some room past it.
         atol = 1e-9 * step
         if np.isclose(low, 0, atol=atol) and np.isclose(first, 0, atol=atol):
@@ -212,7 +218,9 @@ def _round_ticks(*axes):
                     )
 
 
-def trim_spines(ax, categorical_x=False, categorical_y=False):
+def trim_spines(
+    ax, categorical_x=False, categorical_y=False, *, categorical_line=False
+):
     """Fit each continuous axis to its data: end ticks near it, a line to match.
 
     For looks that draw a bottom and a left axis line, such as ``pgl``. The limits
@@ -222,15 +230,23 @@ def trim_spines(ax, categorical_x=False, categorical_y=False):
     first tick beyond the edge, so the line does not end under a bar, a marker or a line.
 
     **Zero gets room.** Data that falls exactly on zero at the end of an axis, such as a
-    bar chart's baseline, keeps its tick at zero and stands the limit out 15% of a tick
-    spacing past it.
+    line plot that starts at zero, keeps its tick at zero and stands the limit out 15% of
+    a tick spacing past it.
 
-    A categorical axis keeps its full-width line and its limits. So does an axis whose
-    limits were set by hand (``ax.set_ylim``), such as a zoom; its line ends on the first
-    and last tick in view. Axes that share limits are fitted to the data of all of them.
-    The figure is laid out first, so the ticks fit the axes size after layout; the ticks
-    are then fixed. The limits hold all the data, so data that runs past an end tick by up
-    to 15% of a tick spacing is drawn in full, and artists that meet the limits are unclipped.
+    **A categorical axis has no line.** With ``categorical_x=True`` the bottom axis loses
+    its line and its tick marks and keeps its labels, 6 pt from the axes; the left axis
+    does the same with ``categorical_y=True``, and a heatmap passes both. The value axis
+    beside it then has no line to stand clear of, so data on zero, such as a bar chart's
+    baseline, sits on the edge of the axes with no room past it. The limits are left as
+    they are. ``categorical_line=True`` keeps the full-width line, the tick marks and the
+    room past zero.
+
+    An axis whose limits were set by hand (``ax.set_ylim``), such as a zoom, keeps them;
+    its line ends on the first and last tick in view. Axes that share limits are fitted
+    to the data of all of them. The figure is laid out first, so the ticks fit the axes
+    size after layout; the ticks are then fixed. The limits hold all the data, so data
+    that runs past an end tick by up to 15% of a tick spacing is drawn in full, and
+    artists that meet the limits are unclipped.
 
     Unlike :func:`despine`, the spines stay put. Call after everything on the figure is
     drawn, titles and legends included, because the fit reads the data and later
@@ -241,13 +257,20 @@ def trim_spines(ax, categorical_x=False, categorical_y=False):
     ax : matplotlib.axes.Axes
         Axes to style.
     categorical_x : bool, default False
-        Leave the bottom axis alone (bar charts, heatmaps).
+        The bottom axis holds categories: no line, no tick marks (bar charts, boxplots,
+        heatmaps).
     categorical_y : bool, default False
-        Leave the left axis alone (horizontal bars, heatmaps).
+        The left axis holds categories: no line, no tick marks (horizontal bars,
+        heatmaps).
+    categorical_line : bool, default False
+        Keep a categorical axis's full-width line, tick marks and the room past zero.
     """
     ax.get_figure(root=True).draw_without_rendering()
-    _fit_axis(ax, "x", categorical_x)
-    _fit_axis(ax, "y", categorical_y)
+    # With no line on the other axis, a baseline on zero needs no room to stand clear of it.
+    bare_x = categorical_x and not categorical_line
+    bare_y = categorical_y and not categorical_line
+    _fit_axis(ax, "x", categorical_x, zero_room=not bare_y, line=categorical_line)
+    _fit_axis(ax, "y", categorical_y, zero_room=not bare_x, line=categorical_line)
     _round_ticks(ax)
     _unclip(ax)
 

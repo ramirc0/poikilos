@@ -184,16 +184,21 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   colorbar without an outline, as tall as the axes as drawn. `fig.colorbar` is
   as tall as the box the layout gave the axes, so beside a fixed-aspect image
   such as `imshow`'s it ends up taller than the image.
-- `trim_spines(ax, categorical_x=False, categorical_y=False)` fits each
+- `trim_spines(ax, categorical_x=False, categorical_y=False, *, categorical_line=False)` fits each
   continuous axis to its data, for looks that draw a bottom and a left axis
   line (`pgl`). The limits are the first and last tick, widened to hold all the
   data, the axis line runs between the ticks, and the tick marks get round ends. An end tick is the tick
   nearest the data's edge when that is within 15% of the spacing between ticks,
   and otherwise the first tick beyond the edge. Data that falls exactly on zero
   at the end of an axis, such as a bar chart's baseline, keeps its tick at zero
-  and the limit stands out 15% of a tick spacing past it. A categorical axis, and an axis
-  whose limits were set by hand, keep their limits. Unlike `despine`, it does not
-  move the spines. Call it after everything is drawn.
+  and the limit stands out 15% of a tick spacing past it. A categorical axis
+  (`categorical_x`, `categorical_y`, both for a heatmap) gets no axis line and no tick
+  marks, only its labels, 6 pt from the axes, and its limits are left alone. The value
+  axis beside it then has no line to stand clear of, so a bar baseline on zero sits on
+  the edge of the axes with no room past it. `categorical_line=True` keeps the
+  full-width line, the tick marks and that room. An axis whose limits were set by hand
+  keeps them. Unlike `despine`, it does not move the spines. Call it after everything
+  is drawn.
 - `zero_line(ax, axis="y", **line_kwargs)` draws a bold line at zero, for
   values that change sign. It uses the frame color at twice the grid width.
   `axis="x"` draws x = 0 and `"both"` draws both. The limits widen to include
@@ -249,11 +254,11 @@ limits.
 ```python
 ax.xaxis.grid(False)  # categorical x; seaborn's categorical plots already do this
 pk.zero_line(ax)  # values change sign; axis="x" for x = 0
-pk.trim_spines(ax, categorical_x=True)  # call last
+pk.trim_spines(ax, categorical_x=True)  # call last; the categories get no line or ticks
 ```
 
-Heatmaps hide both axis lines (`ax.spines[["left", "bottom"]].set_visible(False)`)
-and the grid (`ax.grid(False)`). The look registers opacity colormaps built from
+Heatmaps pass both axes to `trim_spines` (`categorical_x=True, categorical_y=True`),
+which leaves labels only, and turn the grid off (`ax.grid(False)`). The look registers opacity colormaps built from
 the cycle: `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`, `pgl-red`,
 `pgl-green`, `pgl-purple` and `pgl-orange` fade one color in from transparent,
 reach it 60% of the way up and deepen it to a dark shade of the same hue, for
