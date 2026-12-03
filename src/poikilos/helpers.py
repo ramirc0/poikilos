@@ -8,6 +8,7 @@ from matplotlib import cbook
 from matplotlib.colors import to_rgba
 from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
+from matplotlib.markers import CapStyle, MarkerStyle
 from matplotlib.text import Text
 from matplotlib.transforms import Bbox
 
@@ -93,6 +94,11 @@ def despine(ax, categorical_x=False, categorical_y=False, offset=10):
         # Python 3.11 reads reverse= through __index__, which numpy >= 2.3 rejects on np.bool_.
         set_lim(sorted((lo, hi), reverse=bool(axis.get_inverted())))
         spine.set_bounds(lo, hi)
+    _unclip(ax)
+
+
+def _unclip(ax):
+    """Draw the plotted artists whole where they meet the limits, if the limits hold all the data."""
     # Unclipped, data outside the limits would draw. A log axis leaves values <= 0
     # outside, such as a bar's base at 0.
     if all(ax.viewLim.contains(*xy) for xy in ax.dataLim.get_points()):
@@ -103,41 +109,147 @@ def despine(ax, categorical_x=False, categorical_y=False, offset=10):
             artist.set_clip_on(False)
 
 
+# How close an end tick may be to the data's edge before no tick past it is needed, and how
+# far a zero baseline's limit stands out, as a fraction of the spacing between ticks.
+_NEAR = 0.15
+
+
+def _data_interval(ax, name):
+    """The data's extent along ``name`` over ``ax`` and the axes that share its limits."""
+    group = ax.get_shared_x_axes() if name == "x" else ax.get_shared_y_axes()
+    lows, highs = [], []
+    for other in group.get_siblings(ax):
+        low, high = other.dataLim.intervalx if name == "x" else other.dataLim.intervaly
+        if np.isfinite(low) and np.isfinite(high):
+            lows.append(low)
+            highs.append(high)
+    return (min(lows), max(highs)) if lows else None
+
+
+def _fit_axis(ax, name, categorical):
+    """Fit one axis's limits, ticks and line to the data. See :func:`trim_spines`."""
+    axis, side = (ax.xaxis, "bottom") if name == "x" else (ax.yaxis, "left")
+    set_lim = ax.set_xlim if name == "x" else ax.set_ylim
+    spine = ax.spines[side]
+    if categorical:
+        return
+    view = np.array(sorted(axis.get_view_interval()), float)
+    extent = _data_interval(ax, name)
+    manual = not getattr(ax, f"get_autoscale{name}_on")()
+    if extent is None or manual:
+        # Limits set by hand, such as a zoom, stand. So does an axes with nothing drawn.
+        # The line still ends on the first and last tick in view.
+        ticks = np.asarray(axis.get_majorticklocs(), float)
+        slack = 1e-9 * np.ptp(view)
+        inside = ticks[(ticks >= view[0] - slack) & (ticks <= view[1] + slack)]
+        if inside.size:
+            spine.set_bounds(inside.min(), inside.max())
+        return
+    low, high = extent
+    inverted = bool(axis.get_inverted())
+    transform = axis.get_transform()
+    s_low, s_high = np.ravel(transform.transform([low, high]))
+    span = s_high - s_low
+
+    def pick(ticks, s_ticks, step, edge, upper):
+        """The end tick for a data edge: the nearest if within reach, else one beyond."""
+        slack = 1e-9 * max(np.ptp(s_ticks), 1e-300)
+        nearest = np.argmin(np.abs(s_ticks - edge))
+        if abs(s_ticks[nearest] - edge) <= _NEAR * step + slack:
+            return ticks[nearest]
+        beyond = ticks[(s_ticks > edge + slack) if upper else (s_ticks < edge - slack)]
+        return (beyond.min() if upper else beyond.max()) if beyond.size else None
+
+    # A single value has no extent to widen by, so widen by its own size, or a decade.
+    pad = 0.5 * span or 0.5 * max(abs(s_low), 1.0)
+    # Query the locator over a wider view until ticks fall on both sides of the data.
+    for _ in range(8):
+        wide = np.ravel(transform.inverted().transform([s_low - pad, s_high + pad]))
+        set_lim(*sorted(wide), auto=None)
+        ticks = np.asarray(axis.get_major_locator()(), float)
+        ticks = np.unique(ticks[np.isfinite(ticks)])
+        s_ticks = np.ravel(transform.transform(ticks))
+        step = np.median(np.diff(s_ticks)) if s_ticks.size > 1 else 1.0
+        first, last = (
+            pick(ticks, s_ticks, step, s_low, False),
+            pick(ticks, s_ticks, step, s_high, True),
+        )
+        if first is not None and last is not None:
+            break
+        pad *= 2
+    set_lim(*view, auto=None)
+    if first is None or last is None:
+        return
+    if first >= last:
+        # Both ends reached the same tick: take the ticks strictly beyond instead.
+        slack = 1e-9 * max(np.ptp(s_ticks), 1e-300)
+        first = ticks[s_ticks < s_low - slack].max(initial=ticks.min())
+        last = ticks[s_ticks > s_high + slack].min(initial=ticks.max())
+    # The limits hold all the data, so data past an end tick by up to 15% of a tick spacing is drawn, not cut.
+    limits = [min(first, low), max(last, high)]
+    if axis.get_scale() == "linear":
+        # Data that falls exactly on zero, at the end of the axis, gets some room past it.
+        atol = 1e-9 * step
+        if np.isclose(low, 0, atol=atol) and np.isclose(first, 0, atol=atol):
+            limits[0] = -_NEAR * step
+        if np.isclose(high, 0, atol=atol) and np.isclose(last, 0, atol=atol):
+            limits[1] = _NEAR * step
+    slack = 1e-9 * max(np.ptp(ticks), 1e-300)
+    chosen = ticks[(ticks >= first - slack) & (ticks <= last + slack)]
+    axis.set_ticks(chosen)
+    set_lim(*limits[::-1] if inverted else limits)
+    spine.set_bounds(chosen.min(), chosen.max())
+
+
+def _round_ticks(*axes):
+    """Give the tick marks round ends. The end on the axis line sits under the line."""
+    for ax in axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            for tick in [*axis.get_major_ticks(), *axis.get_minor_ticks()]:
+                for line in (tick.tick1line, tick.tick2line):
+                    line.set_marker(
+                        MarkerStyle(line.get_marker(), capstyle=CapStyle.round)
+                    )
+
+
 def trim_spines(ax, categorical_x=False, categorical_y=False):
-    """End each continuous axis line on its first and last tick.
+    """Fit each continuous axis to its data: end ticks near it, a line to match.
 
-    For looks that draw a bottom and a left axis line, such as ``pgl``. The line
-    of a continuous axis spans the ticks inside the view limits, so it does not
-    overhang the end ticks. A categorical axis keeps its full-width line. The
-    limits and the ticks stay as they are, unlike :func:`despine`, which also
-    offsets the spines and refits the limits.
+    For looks that draw a bottom and a left axis line, such as ``pgl``. The limits
+    are the first and last tick, widened to hold all the data, the axis line runs between
+    the ticks, and the tick marks get round ends. An end tick is the tick nearest the data's edge when that is within
+    15% of the spacing between ticks, whichever side of the edge it is on. Otherwise it is the
+    first tick beyond the edge, so the line does not end under a bar, a marker or a line.
 
-    Call after everything on the figure is drawn and the limits are final,
-    titles and legends included. The figure is laid out first, so the ticks fit
-    the axes size after layout. Changing the limits or the ticks afterward
-    leaves the line where this call put it.
+    **Zero gets room.** Data that falls exactly on zero at the end of an axis, such as a
+    bar chart's baseline, keeps its tick at zero and stands the limit out 15% of a tick
+    spacing past it.
+
+    A categorical axis keeps its full-width line and its limits. So does an axis whose
+    limits were set by hand (``ax.set_ylim``), such as a zoom; its line ends on the first
+    and last tick in view. Axes that share limits are fitted to the data of all of them.
+    The figure is laid out first, so the ticks fit the axes size after layout; the ticks
+    are then fixed. The limits hold all the data, so data that runs past an end tick by up
+    to 15% of a tick spacing is drawn in full, and artists that meet the limits are unclipped.
+
+    Unlike :func:`despine`, the spines stay put. Call after everything on the figure is
+    drawn, titles and legends included, because the fit reads the data and later
+    artists are not counted.
 
     Parameters
     ----------
     ax : matplotlib.axes.Axes
         Axes to style.
     categorical_x : bool, default False
-        Keep the bottom line at full width (bar charts, heatmaps).
+        Leave the bottom axis alone (bar charts, heatmaps).
     categorical_y : bool, default False
-        Keep the left line at full width (horizontal bars, heatmaps).
+        Leave the left axis alone (horizontal bars, heatmaps).
     """
     ax.get_figure(root=True).draw_without_rendering()
-    for axis, spine, categorical in [
-        (ax.xaxis, ax.spines["bottom"], categorical_x),
-        (ax.yaxis, ax.spines["left"], categorical_y),
-    ]:
-        if categorical:
-            continue
-        lo, hi = sorted(axis.get_view_interval())
-        slack = 1e-9 * (hi - lo)
-        ticks = [t for t in axis.get_majorticklocs() if lo - slack <= t <= hi + slack]
-        if ticks:
-            spine.set_bounds(min(ticks), max(ticks))
+    _fit_axis(ax, "x", categorical_x)
+    _fit_axis(ax, "y", categorical_y)
+    _round_ticks(ax)
+    _unclip(ax)
 
 
 def colorbar(mappable, ax=None, *, width=0.045, pad=0.04, **kwargs):
@@ -169,6 +281,7 @@ def colorbar(mappable, ax=None, *, width=0.045, pad=0.04, **kwargs):
     cax = ax.inset_axes([1 + pad, 0, width, 1])
     cbar = ax.get_figure(root=True).colorbar(mappable, cax=cax, **kwargs)
     cbar.outline.set_visible(False)
+    _round_ticks(cax)
     return cbar
 
 

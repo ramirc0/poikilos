@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 from matplotlib.colors import to_rgb, to_rgba
+from matplotlib.markers import CapStyle
 from matplotlib.patches import BoxStyle
 from matplotlib.transforms import Bbox
 
@@ -750,39 +751,197 @@ def test_zero_line_rejects_unknown_axis():
     plt.close(fig)
 
 
-def test_trim_spines_ends_each_line_on_its_end_ticks():
+def _pgl_axes(**kwargs):
+    fig, ax = plt.subplots(figsize=(4, 3), **kwargs)
+    return fig, ax
+
+
+def _fitted(ax, name):
+    axis = ax.xaxis if name == "x" else ax.yaxis
+    spine = ax.spines["bottom" if name == "x" else "left"]
+    return axis, spine, sorted(ax.get_xlim() if name == "x" else ax.get_ylim())
+
+
+def _limits_after(plot, **kwargs):
     with pk.context("pgl"):
-        fig, ax = plt.subplots(figsize=(4, 3))
-        ax.plot([0, 10], [0, 3])
-        ax.set(xlim=(-0.4, 10.4), ylim=(-0.15, 3.2))
+        fig, ax = _pgl_axes()
+        plot(ax)
+        trim_spines(ax, **kwargs)
+        x, y = _fitted(ax, "x")[2], _fitted(ax, "y")[2]
+        bounds = ax.spines["bottom"].get_bounds(), ax.spines["left"].get_bounds()
+    plt.close(fig)
+    return x, y, bounds
+
+
+def test_trim_spines_ends_the_axis_on_a_tick_within_15_percent_of_a_spacing():
+    # The ticks here are 2 or 2.5 apart, so 0.2 is well inside 15% of a spacing.
+    for edge in (10.0, 10.2, 9.8):
+        (_, high), _, (x_bounds, _) = _limits_after(
+            lambda ax, edge=edge: ax.plot([3, edge], [0, 1])
+        )
+        assert x_bounds[1] == 10
+        # The limit holds data that runs past the tick, so none of it is cut.
+        assert high == max(10, edge)
+
+
+def test_trim_spines_adds_a_tick_when_the_nearest_is_further_than_15_percent():
+    # 0.6 past the tick at 10 is more than 15% of a spacing of 2 or 2.5.
+    (_, high), _, (x_bounds, _) = _limits_after(lambda ax: ax.plot([3, 10.6], [0, 1]))
+    assert x_bounds[1] > 10.6
+    assert high == x_bounds[1]
+
+
+def test_trim_spines_ends_ticks_and_line_on_the_limits():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.plot([0, 1, 2, 3], [-2.9, 3.4, 0.2, 1.0])
         trim_spines(ax)
-        for axis, side in ((ax.xaxis, "bottom"), (ax.yaxis, "left")):
-            lo, hi = sorted(axis.get_view_interval())
-            ticks = [t for t in axis.get_majorticklocs() if lo <= t <= hi]
-            assert ax.spines[side].get_bounds() == (min(ticks), max(ticks))
-        assert ax.get_xlim() == (-0.4, 10.4)
-        assert ax.get_ylim() == (-0.15, 3.2)
+        axis, spine, (low, high) = _fitted(ax, "y")
+        ticks = axis.get_majorticklocs()
+        assert spine.get_bounds() == (min(ticks), max(ticks)) == (low, high)
     plt.close(fig)
 
 
-def test_trim_spines_keeps_categorical_lines_full_width():
+def test_trim_spines_gives_data_that_falls_on_zero_room_past_it():
+    # A bar chart's baseline: the tick and the line stay at zero, the limit stands out.
     with pk.context("pgl"):
-        fig, ax = plt.subplots(figsize=(4, 3))
-        ax.bar(list("abcd"), [3, 1, 4, 2])
+        fig, ax = _pgl_axes()
+        ax.bar(list("abc"), [3.2, 1.4, 4.8])
         trim_spines(ax, categorical_x=True)
+        ticks = ax.get_yticks()
+        low, high = sorted(ax.get_ylim())
+        assert low == pytest.approx(-0.15 * (ticks[1] - ticks[0]))
+        assert ax.spines["left"].get_bounds()[0] == 0
+        assert 0 in ticks
+        assert high > 4.8
+    plt.close(fig)
+
+
+def test_trim_spines_gives_data_ending_on_zero_room_past_it():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.plot([0, 1, 2], [-3.0, -1.0, 0.0])
+        trim_spines(ax)
+        ticks = ax.get_yticks()
+        low, high = sorted(ax.get_ylim())
+        assert high == pytest.approx(0.15 * (ticks[1] - ticks[0]))
+        assert ax.spines["left"].get_bounds()[1] == 0
+        assert low <= -3.0
+    plt.close(fig)
+
+
+def test_trim_spines_gives_no_room_past_a_tick_that_only_nearly_holds_the_data():
+    # y runs from 0.01: on the zero tick for the fit, but not exactly zero.
+    _, (low, _), (_, y_bounds) = _limits_after(lambda ax: ax.plot([0, 1], [0.01, 3.0]))
+    assert low == 0
+    assert y_bounds[0] == 0
+
+
+def test_trim_spines_leaves_a_categorical_axis_alone():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.bar(list("abcd"), [3, 1, 4, 2])
+        fig.canvas.draw()
+        before = ax.get_xlim()
+        trim_spines(ax, categorical_x=True)
+        assert ax.get_xlim() == before
         assert ax.spines["bottom"].get_bounds() is None
         assert ax.spines["left"].get_bounds() is not None
     plt.close(fig)
 
 
-def test_trim_spines_follows_an_inverted_axis():
+def test_trim_spines_keeps_limits_set_by_hand():
     with pk.context("pgl"):
-        fig, ax = plt.subplots(figsize=(4, 3))
-        ax.plot([0, 10], [0, 3])
-        ax.invert_xaxis()
+        fig, ax = _pgl_axes()
+        ax.plot([0, 1], [0, 1])
+        ax.set_ylim(0.2, 0.8)
         trim_spines(ax)
-        low, high = ax.spines["bottom"].get_bounds()
+        assert ax.get_ylim() == (0.2, 0.8)
+        low, high = ax.spines["left"].get_bounds()
+        assert 0.2 <= low and high <= 0.8
+    plt.close(fig)
+
+
+def test_trim_spines_fits_axes_that_share_limits_to_all_their_data():
+    with pk.context("pgl"):
+        fig, (left, right) = plt.subplots(1, 2, sharey=True, figsize=(5, 3))
+        left.plot([0, 1], [0, 3])
+        right.plot([0, 1], [-1, 7])
+        trim_spines(left)
+        trim_spines(right)
+        assert left.get_ylim() == right.get_ylim()
+        assert left.spines["left"].get_bounds() == right.spines["left"].get_bounds()
+        low, high = sorted(left.get_ylim())
+        assert low < -1 and high > 7
+    plt.close(fig)
+
+
+def test_trim_spines_on_a_log_axis_ends_on_the_decades_of_the_data():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.plot([1, 10, 100, 1000], [1, 2, 3, 4])
+        ax.set_xscale("log")
+        trim_spines(ax)
+        assert sorted(ax.get_xlim()) == pytest.approx([1, 1000])
+    plt.close(fig)
+
+
+def test_trim_spines_on_a_single_value_and_an_empty_axes():
+    with pk.context("pgl"):
+        fig, (one, empty) = plt.subplots(1, 2, figsize=(5, 3))
+        one.scatter([1], [1])
+        trim_spines(one)
+        trim_spines(empty)
+        for name in ("x", "y"):
+            _, _, limits = _fitted(one, name)
+            assert limits[0] < 1 < limits[1]
+        assert empty.spines["bottom"].get_bounds() == (0, 1)
+    plt.close(fig)
+
+
+def test_trim_spines_follows_an_inverted_axis_and_repeats_to_the_same_fit():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.plot([0.3, 9.7], [0.3, 9.7])
+        ax.invert_yaxis()
+        trim_spines(ax)
+        limits = ax.get_ylim()
+        assert limits[0] > limits[1]
+        trim_spines(ax)
+        assert ax.get_ylim() == limits
+        low, high = ax.spines["left"].get_bounds()
         assert low < high
+    plt.close(fig)
+
+
+def test_trim_spines_on_a_date_axis():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        days = [
+            dt.datetime(2026, 1, 1, tzinfo=dt.UTC) + dt.timedelta(days=i)
+            for i in range(60)
+        ]
+        ax.plot(days, range(60))
+        trim_spines(ax)
+        low, high = sorted(ax.get_xlim())
+        assert low <= mdates.date2num(days[0])
+        assert high >= mdates.date2num(days[-1])
+    plt.close(fig)
+
+
+def test_trim_spines_rounds_every_tick_mark_including_ones_drawn_later():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.plot([0, 1], [0, 1])
+        trim_spines(ax)
+        ax.set_xlim(-30, 40)
+        fig.canvas.draw()
+        for axis in (ax.xaxis, ax.yaxis):
+            ticks = axis.get_major_ticks()
+            assert ticks
+            for tick in ticks:
+                for line in (tick.tick1line, tick.tick2line):
+                    assert line._marker.get_capstyle() == CapStyle.round
     plt.close(fig)
 
 
@@ -813,4 +972,14 @@ def test_colorbar_defaults_to_the_mappables_axes_and_takes_kwargs():
     fig, ax = plt.subplots()
     cbar = colorbar(ax.imshow(np.arange(4).reshape(2, 2)), label="count")
     assert cbar.ax.get_ylabel() == "count"
+    plt.close(fig)
+
+
+def test_colorbar_rounds_its_tick_marks():
+    fig, ax = plt.subplots()
+    cbar = colorbar(ax.imshow(np.arange(4).reshape(2, 2)), ax)
+    fig.canvas.draw()
+    ticks = cbar.ax.yaxis.get_major_ticks()
+    assert ticks
+    assert all(t.tick2line._marker.get_capstyle() == CapStyle.round for t in ticks)
     plt.close(fig)

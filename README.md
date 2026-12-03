@@ -169,11 +169,16 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   colorbar without an outline, as tall as the axes as drawn. `fig.colorbar` is
   as tall as the box the layout gave the axes, so beside a fixed-aspect image
   such as `imshow`'s it ends up taller than the image.
-- `trim_spines(ax, categorical_x=False, categorical_y=False)` ends each
-  continuous axis line on its first and last tick, for looks that draw a
-  bottom and a left axis line (`pgl`). A categorical axis keeps its full-width
-  line. Unlike `despine`, it leaves the limits and the ticks alone. Call it
-  after the limits are final.
+- `trim_spines(ax, categorical_x=False, categorical_y=False)` fits each
+  continuous axis to its data, for looks that draw a bottom and a left axis
+  line (`pgl`). The limits are the first and last tick, widened to hold all the
+  data, the axis line runs between the ticks, and the tick marks get round ends. An end tick is the tick
+  nearest the data's edge when that is within 15% of the spacing between ticks,
+  and otherwise the first tick beyond the edge. Data that falls exactly on zero
+  at the end of an axis, such as a bar chart's baseline, keeps its tick at zero
+  and the limit stands out 15% of a tick spacing past it. A categorical axis, and an axis
+  whose limits were set by hand, keep their limits. Unlike `despine`, it does not
+  move the spines. Call it after everything is drawn.
 - `zero_line(ax, axis="y", **line_kwargs)` draws a bold line at zero, for
   values that change sign. It uses the frame color at twice the grid width.
   `axis="x"` draws x = 0 and `"both"` draws both. The limits widen to include
@@ -220,7 +225,8 @@ the legend, and without `hue` takes the marker from the wrong cycle slot.
 **pgl.** The Programmable Genomics Laboratory's look: seaborn's `whitegrid`
 with a bottom and a left axis line, outward ticks on the side of the tick
 labels, and a dashed grid. Call
-`pk.trim_spines(ax)` last to end each continuous axis line on its end ticks.
+`pk.trim_spines(ax)` last to fit each continuous axis to its data, with end ticks
+at or just beyond it and round tick ends.
 Never call `despine` on it, because that offsets the spines and refits the
 limits.
 
