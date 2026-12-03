@@ -227,7 +227,7 @@ limits.
 ```python
 ax.xaxis.grid(False)  # categorical x; seaborn's categorical plots already do this
 pk.zero_line(ax)  # values change sign; axis="x" for x = 0
-pk.trim_spines(ax, categorical_x=True)  # call last; a categorical axis keeps its full line
+pk.trim_spines(ax, categorical_x=True)  # call last
 ```
 
 Heatmaps hide both axis lines (`ax.spines[["left", "bottom"]].set_visible(False)`)

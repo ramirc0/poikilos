@@ -1,5 +1,6 @@
 """Matplotlib themes and figure helpers."""
 
+from . import colormaps as _colormaps  # noqa: F401  registers the pgl colormaps
 from .helpers import (
     colorbar,
     despine,
@@ -9,7 +10,6 @@ from .helpers import (
     trim_spines,
     zero_line,
 )
-from . import colormaps as _colormaps  # noqa: F401  registers the pgl colormaps
 from .themes import PALETTES, THEMES, context, rc_params, use
 
 __all__ = [

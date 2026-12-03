@@ -12,7 +12,9 @@ GRID = np.linspace(0, 1, 101)
 def over(cmap, background):
     """Each map entry composited on a background, as it looks drawn."""
     bg = np.array(mpl.colors.to_rgb(background))
-    return np.array([a * np.array(c) + (1 - a) * bg for *c, a in (cmap(x) for x in GRID)])
+    return np.array(
+        [a * np.array(c) + (1 - a) * bg for *c, a in (cmap(x) for x in GRID)]
+    )
 
 
 def luminance(rgb):
@@ -55,7 +57,9 @@ def test_light_map_darkens_monotonically_on_white(name):
 def test_dark_map_brightens_monotonically_on_the_dark_background(name):
     lum = luminance(over(mpl.colormaps[f"pgl-{name}-dark"], "#1e1b18"))
     assert np.all(np.diff(lum) >= -1e-9)
-    assert (lum[-1] + 0.05) / (luminance(np.array([[0.118, 0.106, 0.094]]))[0] + 0.05) > 10
+    assert (lum[-1] + 0.05) / (
+        luminance(np.array([[0.118, 0.106, 0.094]]))[0] + 0.05
+    ) > 10
 
 
 def test_diverging_map_runs_blue_through_a_transparent_middle_to_pink():
@@ -68,7 +72,9 @@ def test_diverging_map_runs_blue_through_a_transparent_middle_to_pink():
     assert np.allclose(alphas, alphas[::-1], atol=0.02)
 
 
-@pytest.mark.parametrize(("theme", "cmap"), [("pgl", "pgl-blue"), ("pgl-dark", "pgl-blue-dark")])
+@pytest.mark.parametrize(
+    ("theme", "cmap"), [("pgl", "pgl-blue"), ("pgl-dark", "pgl-blue-dark")]
+)
 def test_pgl_themes_default_to_the_blue_map_for_their_background(theme, cmap):
     assert pk.rc_params(theme)["image.cmap"] == cmap
     assert cmap in mpl.colormaps
