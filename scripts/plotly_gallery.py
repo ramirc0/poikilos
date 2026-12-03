@@ -101,13 +101,7 @@ def draw(fig, cycle, look, rng):
         z=rng.uniform(0, 1, (4, 6)),
         x=list("ABCDEF"),
         y=list("wxyz"),
-        colorbar={
-            "x": domain[1] + 0.01,
-            "y": 0.5,
-            "len": 0.3,
-            "thickness": 10,
-            "outlinewidth": 0,
-        },
+        colorbar={"x": domain[1] + 0.01, "y": 0.5, "len": 0.3, "thickness": 10},
         row=2,
         col=2,
     )
@@ -180,9 +174,11 @@ def render(theme):
     fig.update_xaxes(showgrid=False, row=2, col=2)
     fig.update_yaxes(showgrid=False, row=2, col=2)
     if look == "pgl":
-        # Heatmaps hide their axis lines, as in the matplotlib gallery.
+        # Heatmaps hide their axis lines and the colorbar's outline, as in the
+        # matplotlib gallery.
         fig.update_xaxes(showline=False, row=2, col=2)
         fig.update_yaxes(showline=False, row=2, col=2)
+        fig.update_traces(colorbar_outlinewidth=0, selector={"type": "heatmap"})
     for (row, col), axes in CATEGORICAL.items() if look == "pgl" else ():
         if "x" in axes:
             fig.update_xaxes(showgrid=False, row=row, col=col)
