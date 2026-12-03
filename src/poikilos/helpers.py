@@ -114,9 +114,9 @@ def _unclip(ax):
 # How close an end tick may be to the data's edge before no tick past it is needed, and how
 # far a zero baseline's limit stands out, as a fraction of the spacing between ticks.
 _NEAR = 0.15
-# The least space between a point's rendered edge and the end of its axis, as a fraction of
-# the spacing between ticks.
-_CLEAR = 0.05
+# The space the limits leave between a marker's rendered edge and the edge of the axes, as a
+# fraction of the spacing between ticks. The end ticks do not move for it.
+_CLEAR = 0.15
 # Distance in points from a categorical axis to its labels once the line and ticks are gone.
 _CATEGORY_PAD = 6
 
@@ -253,7 +253,7 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
     ]
 
     def settle(ticks, s_ticks, step):
-        """The end ticks for the data and its markers, or None if the ticks run out."""
+        """The end ticks for the data, or None if the ticks run out."""
         slack = 1e-9 * max(np.ptp(s_ticks), 1e-300)
         first = pick(ticks, s_ticks, step, s_low, False)
         last = pick(ticks, s_ticks, step, s_high, True)
@@ -263,25 +263,6 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
             # Both ends reached the same tick: take the ticks strictly beyond instead.
             first = ticks[s_ticks < s_low - slack].max(initial=ticks.min())
             last = ticks[s_ticks > s_high + slack].min(initial=ticks.max())
-        for _ in range(len(ticks)):
-            s_first, s_last = np.ravel(transform.transform([first, last]))
-            size = s_last - s_first
-            for p_low, p_high, radius in points:
-                clear = radius / length * size + _CLEAR * step
-                if s_first > p_low - clear + slack:
-                    below = ticks[s_ticks < s_first - slack]
-                    if not below.size:
-                        return None, None
-                    first = below.max()
-                    break
-                if s_last < p_high + clear - slack:
-                    above = ticks[s_ticks > s_last + slack]
-                    if not above.size:
-                        return None, None
-                    last = above.min()
-                    break
-            else:
-                break
         return first, last
 
     # A single value has no extent to widen by, so widen by its own size, or a decade.
@@ -333,6 +314,16 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
             and not rests_high
         ):
             limits[1] = _NEAR * step
+    if points:
+        # A marker has a size: the limits stand clear of its rendered edge, past the end tick
+        # if need be. The radius is a share of the axis, which grows with the limits.
+        lo, hi = np.ravel(transform.transform(limits))
+        for _ in range(4):
+            size = hi - lo
+            for p_low, p_high, radius in points:
+                clear = radius / length * size + _CLEAR * step
+                lo, hi = min(lo, p_low - clear), max(hi, p_high + clear)
+        limits = list(np.ravel(transform.inverted().transform([lo, hi])))
     slack = 1e-9 * max(np.ptp(ticks), 1e-300)
     chosen = ticks[(ticks >= first - slack) & (ticks <= last + slack)]
     axis.set_ticks(chosen)
@@ -388,11 +379,11 @@ def trim_spines(
     tick spacing past it. A filled shape that rests on zero, such as a bar, a histogram
     an area or an image (``imshow``, ``pcolormesh``, ``contourf``), sits on the axis line instead: its baseline is at zero, the limit is zero.
 
-    **Points are drawn whole.** A marker has a size, so the end ticks stand clear of every
-    rendered marker, scatter point or line marker: its edge, not its center, is at least 5%
-    of a tick spacing from the end of the axis, in both directions. A point on zero, or on
-    a tick, therefore pushes the axis out to the next tick. Lines without markers keep the
-    15% rule above.
+    **Points are drawn whole.** A marker has a size, so the limits extend past every rendered
+    marker, scatter point or line marker, until its edge, not its center, is 15% of a tick
+    spacing from the edge of the axes, in both directions. The ticks and the axis line stay
+    where they would be without the markers: a point on zero or on a tick sits on the
+    line's end, and the axes extend beyond it.
 
     **A categorical axis has no line.** With ``categorical_x=True`` the bottom axis loses
     its line and its tick marks and keeps its labels, 6 pt from the axes; the left axis

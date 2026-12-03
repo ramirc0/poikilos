@@ -37,10 +37,10 @@ line runs between the ticks, and the tick marks get round ends. An end tick is t
 when that is within 15% of the spacing between ticks, and otherwise the first tick
 beyond the edge, so the line does not end under a bar, a marker or a line. A line or a
 point that falls exactly on zero at the end of an axis keeps its tick at zero, and the
-limit stands out 15% of a tick spacing past it. Markers have a size, so the end ticks
-stand clear of every rendered scatter point or line marker: its edge is at least 5% of
-a tick spacing from the end of the axis, both ways, and a point on zero or on a tick
-pushes the axis to the next tick. A filled shape that rests on zero (a bar, a
+limit stands out 15% of a tick spacing past it. Markers have a size, so the limits
+extend past every rendered scatter point or line marker until its edge is 15% of a tick
+spacing from the edge of the axes, both ways; the ticks and the axis line stay where they
+would be without markers. A filled shape that rests on zero (a bar, a
 histogram, an area, an image, a `pcolormesh`, a `contourf`) sits on the axis line instead: its baseline is at zero and
 so is the limit. An outline-only histogram (`histtype="step"`) is a line, so it keeps
 the room. A categorical axis

@@ -138,10 +138,7 @@ def render(theme):
                         axis.set_minor_locator(NullLocator())
                     else:
                         axis.set_major_locator(MaxNLocator(7, steps=[1, 2, 5, 10]))
-        # The pgl end ticks stand clear of the markers, so the axes are roomier: smaller labels fit.
-        pk.label_points(
-            axes["scatter"], points, names, fontsize=7.5 if look == "pgl" else 8
-        )
+        pk.label_points(axes["scatter"], points, names, fontsize=8)
         for path in pk.save_figure(fig, OUT / theme, dpi=150):
             print(f"wrote {path}")
         plt.close(fig)

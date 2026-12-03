@@ -196,9 +196,10 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   nearest the data's edge when that is within 15% of the spacing between ticks,
   and otherwise the first tick beyond the edge. A line or a point that falls exactly
   on zero at the end of an axis keeps its tick at zero, and the limit stands out
-  15% of a tick spacing past it. Markers have a size, so the end ticks stand clear of
-  every rendered scatter point or line marker: its edge, not its center, is at least 5%
-  of a tick spacing from the end of the axis, in both directions. A filled shape that
+  15% of a tick spacing past it. Markers have a size, so the limits extend past every
+  rendered scatter point or line marker until its edge, not its center, is 15% of a
+  tick spacing from the edge of the axes, in both directions. The ticks and the axis line
+  stay where they would be without the markers. A filled shape that
   rests on zero, such as a bar, a histogram, an area or an image (`imshow`,
   `pcolormesh`, `contourf`), sits on the axis line: the baseline is at zero, the limit is
   zero. A categorical axis
