@@ -49,7 +49,8 @@ and each theme's look.
   zero. A categorical axis gets no axis line and no tick marks, only its labels,
   and keeps its limits; the value axis beside it then has no room past zero.
   `categorical_line=True` keeps the line and the ticks. An axis with limits set
-  by hand keeps its limits.
+  by hand keeps its limits. A twin axes (`twinx`) gets its own line and tick
+  marks on the right.
   `colorbar` rounds its ticks too.
 - Theme `pgl-dark` and palette `pgl-dark`: the pgl cycle and look on warm
   black `#1e1b18`. The cycle keeps its hexes, and each color clears 3:1 on the

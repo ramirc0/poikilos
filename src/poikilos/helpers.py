@@ -170,9 +170,18 @@ def _filled_interval(ax, name):
 
 def _fit_axis(ax, name, categorical, zero_room=True, line=False):
     """Fit one axis's limits, ticks and line to the data. See :func:`trim_spines`."""
-    axis, side = (ax.xaxis, "bottom") if name == "x" else (ax.yaxis, "left")
+    axis = ax.xaxis if name == "x" else ax.yaxis
+    # A twin axes puts its value axis on the right (or the top); the look draws no spine
+    # there, and the twin's own left line would only repeat the first axes'.
+    far = axis.get_ticks_position() == ("top" if name == "x" else "right")
+    near_side, far_side = ("bottom", "top") if name == "x" else ("left", "right")
+    side = far_side if far else near_side
     set_lim = ax.set_xlim if name == "x" else ax.set_ylim
     spine = ax.spines[side]
+    if far and not categorical:
+        spine.set_visible(True)
+        ax.spines[near_side].set_visible(False)
+        ax.tick_params(axis=name, **{far_side: True, near_side: False})
     if categorical:
         if not line:
             # The labels carry the categories: no line, and no tick marks to hang off it.
