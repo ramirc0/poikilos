@@ -93,3 +93,25 @@ def test_opacity_colormap_keeps_its_alpha_in_the_colorscale():
     assert scale[0][1].startswith("rgba(") and scale[0][1].endswith(", 0.0)")
     assert scale[6][1] == "#3891e9"
     assert scale[-1][1] != "#3891e9"
+
+
+@pytest.mark.parametrize(
+    ("theme", "outline"), [("pgl", "#4c4c4c"), ("pgl-dark", "#c0c0c0")]
+)
+def test_pgl_outlines_bars_histograms_and_scatter_markers(theme, outline):
+    template = pkp.template(theme)
+    width = 0.75 * 96 / 72
+    for kind in ("bar", "histogram"):
+        line = template.data[kind][0].marker.line
+        assert line.color == outline
+        assert line.width == pytest.approx(width)
+    marker_line = template.data.scatter[0].marker.line
+    assert marker_line.color == outline
+    assert marker_line.width == pytest.approx(width)
+
+
+def test_plotly_outlines_can_be_turned_off_and_other_themes_have_none():
+    off = pkp.template("pgl", outlines=False)
+    assert not off.data.bar and not off.data.histogram
+    assert off.data.scatter[0].marker.line.width == 0
+    assert not pkp.template("plain").data.bar

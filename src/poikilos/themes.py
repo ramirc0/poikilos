@@ -48,6 +48,8 @@ _ROLES = {
         "boxplot.meanprops.markeredgecolor",
     ),
     "scatter_edge": ("scatter.edgecolors",),
+    # Applied after foreground, which also sets patch.edgecolor. Skipped when outlines are off.
+    "outline": ("patch.edgecolor", "scatter.edgecolors"),
 }
 
 
@@ -80,6 +82,9 @@ class Palette:
     scatter_edge : str or None
         Edge of scatter markers. ``None`` keeps matplotlib's default, the
         marker's face color.
+    outline : str or None
+        Edge color of filled shapes (bars, histograms, areas, scatter markers). A palette
+        that sets it turns those edges on; ``None`` keeps matplotlib's default, no edge.
     cmap : str or None
         Name of the default colormap, ``image.cmap``. ``None`` keeps matplotlib's
         default. The name must be registered with matplotlib when the theme is
@@ -98,6 +103,7 @@ class Palette:
     colors: Mapping[str, str]
     scatter_edge: str | None = None
     cmap: str | None = None
+    outline: str | None = None
 
 
 def _load_palette(path):
@@ -149,7 +155,7 @@ def _get(mapping, name, kind):
     return mapping[name]
 
 
-def rc_params(theme="zed", palette=None):
+def rc_params(theme="zed", palette=None, *, outlines=True):
     """Return the rcParams a theme sets.
 
     Parameters
@@ -158,6 +164,9 @@ def rc_params(theme="zed", palette=None):
         A key of :data:`THEMES`.
     palette : str, optional
         A key of :data:`PALETTES` that replaces the theme's own palette.
+    outlines : bool, default True
+        Draw the palette's outline on filled shapes, if it has one. ``False`` leaves them
+        without an edge, as matplotlib does.
 
     Returns
     -------
@@ -175,15 +184,20 @@ def rc_params(theme="zed", palette=None):
     for path in (_HERE / "base.mplstyle", _HERE / "looks" / f"{look}.mplstyle"):
         params.update(mpl.rc_params_from_file(path, use_default_template=False))
     for role, keys in _ROLES.items():
+        if role == "outline" and not outlines:
+            continue
         if (color := getattr(colors, role)) is not None:
             params.update(dict.fromkeys(keys, color))
+    if colors.outline is not None and outlines:
+        # patch.edgecolor alone only reaches shapes with no face color of their own.
+        params["patch.force_edgecolor"] = True
     if colors.cmap is not None:
         params["image.cmap"] = colors.cmap
     params["axes.prop_cycle"] = cycler(color=colors.cycle)
     return params
 
 
-def use(theme="zed", *, palette=None, rc=None):
+def use(theme="zed", *, palette=None, rc=None, outlines=True):
     """Reset matplotlib's style to its defaults, then apply a theme.
 
     Every style rcParam is reset first, so settings made before this call
@@ -199,6 +213,9 @@ def use(theme="zed", *, palette=None, rc=None):
         A key of :data:`PALETTES` that replaces the theme's own palette.
     rc : dict, optional
         rcParams applied on top of the theme.
+    outlines : bool, default True
+        Draw the palette's outline on filled shapes, if it has one (``pgl``, ``pgl-dark``).
+        ``False`` leaves bars, histograms and the like without an edge.
 
     Raises
     ------
@@ -207,12 +224,14 @@ def use(theme="zed", *, palette=None, rc=None):
     KeyError
         If a key in ``rc`` is not an rcParam.
     """
-    params = mpl.RcParams({**rc_params(theme, palette), **(rc or {})})
+    params = mpl.RcParams(
+        {**rc_params(theme, palette, outlines=outlines), **(rc or {})}
+    )
     style.use(["default", params])
 
 
 @contextmanager
-def context(theme="zed", *, palette=None, rc=None):
+def context(theme="zed", *, palette=None, rc=None, outlines=True):
     """Apply a theme inside a ``with`` block and restore rcParams on exit.
 
     matplotlib reads fonts when it draws and ``savefig.dpi`` when it saves,
@@ -227,6 +246,9 @@ def context(theme="zed", *, palette=None, rc=None):
         A key of :data:`PALETTES` that replaces the theme's own palette.
     rc : dict, optional
         rcParams applied on top of the theme.
+    outlines : bool, default True
+        Draw the palette's outline on filled shapes, if it has one (``pgl``, ``pgl-dark``).
+        ``False`` leaves bars, histograms and the like without an edge.
 
     Yields
     ------
@@ -240,7 +262,7 @@ def context(theme="zed", *, palette=None, rc=None):
         If a key in ``rc`` is not an rcParam.
     """
     with mpl.rc_context():
-        use(theme, palette=palette, rc=rc)
+        use(theme, palette=palette, rc=rc, outlines=outlines)
         yield
 
 

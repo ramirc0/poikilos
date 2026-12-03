@@ -25,4 +25,5 @@ legend_edge = "#3c3834"
 median = "orange"
 mean = "green"
 cmap = "pgl-blue-dark"
+outline = "#c0c0c0"
 cycle = ["blue", "yellow", "pink", "cyan", "red", "green", "purple", "orange"]

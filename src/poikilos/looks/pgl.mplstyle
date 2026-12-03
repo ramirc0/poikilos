@@ -27,4 +27,7 @@ ytick.major.size: 4
 xtick.major.width: 1
 ytick.major.width: 1
 
+# The palette's outline color sets the edge of filled shapes. Its width follows scatter markers too.
+patch.linewidth: 0.75
+
 legend.frameon: False
