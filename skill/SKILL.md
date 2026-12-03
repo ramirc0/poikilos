@@ -1,6 +1,6 @@
 ---
 name: poikilos
-description: Style matplotlib and seaborn figures with the poikilos package (themes plain, plain-dark, rose-pine, rose-pine-moon, rose-pine-dawn, lilaq, lilaq-moon, pgl, zed) and its helpers despine, fit_legend, label_points, save_figure and zero_line. Use whenever you create, edit, review or migrate any matplotlib or seaborn figure or plotting code, including spines, ticks, fonts, colors, DPI, legends, labelled scatter plots and figure export, even if the user never names poikilos. Also use when a project imports matplotlib_rosepine or a copied style.py with apply_style(), and when styling plotly figures, which take poikilos.plotly.template(theme).
+description: Style matplotlib and seaborn figures with the poikilos package (themes plain, plain-dark, rose-pine, rose-pine-moon, rose-pine-dawn, lilaq, lilaq-moon, pgl, pgl-dark, zed) and its helpers despine, fit_legend, label_points, save_figure and zero_line. Use whenever you create, edit, review or migrate any matplotlib or seaborn figure or plotting code, including spines, ticks, fonts, colors, DPI, legends, labelled scatter plots and figure export, even if the user never names poikilos. Also use when a project imports matplotlib_rosepine or a copied style.py with apply_style(), and when styling plotly figures, which take poikilos.plotly.template(theme).
 ---
 
 # poikilos
@@ -70,6 +70,7 @@ later and matplotlib 3.11 or later.
 | `lilaq` | lilaq | figures next to Typst documents that use lilaq |
 | `lilaq-moon` | lilaq | lilaq's dark moon theme |
 | `pgl` | pgl | Programmable Genomics Laboratory papers; no spines, dashed grid |
+| `pgl-dark` | pgl | the same cycle on warm black `#1e1b18`, for slides and notebooks |
 | `zed` | zed | default; Illustrator artwork at 1:1; Helvetica Neue, inward ticks, CMYK swatches |
 
 `palette=` mixes them: `pk.use("lilaq", palette="rose-pine-dawn")` is the lilaq

@@ -11,7 +11,7 @@ seaborn's `whitegrid` style with every spine removed.
 - No spines and no tick marks. The grid takes their place. Tick labels stay,
   7 pt from the data area.
 - A dashed `#cccccc` grid on both axes, below the data.
-- Text and tick labels in seaborn's `#262626`, and tab10 as the cycle.
+- Text and tick labels in seaborn's `#262626`, and the eight-color cycle below.
 - Legends without a frame.
 
 The frame color is black although no spine draws. `zero_line`, colorbar
@@ -20,6 +20,34 @@ tick marks, as in seaborn.
 
 Do not call `despine` on this look. It turns the left and bottom spines back
 on. `label_points` works on any look.
+
+## The palette
+
+The cycle, in order: blue `#3891e9`, yellow `#f5d547`, pink `#ff7fb0`, cyan
+`#66e1df`, red `#e45352`, green `#7bd07f`, purple `#b753b1`, orange `#fea548`.
+Its closest pair is 11.8 apart in OKLab (x100) for normal vision, 7.0 under
+deuteranopia and 8.2 under protanopia. On white, contrast runs from 1.45
+(yellow) to 4.3 (purple), so draw thin lines at 1.5 pt or heavier and give
+filled marks a darker edge when a light color must be read alone.
+
+Three named colors extend the cycle and are not in it: `light_gray` `#a2a2a2`,
+`dark_gray` `#555555` and `near_black` `#1e1b18`. Read them with
+`pk.PALETTES["pgl"].colors["light_gray"]`. `light_gray` is for context and
+"other", `dark_gray` for baselines and annotations, and `near_black` for text
+that must be darker than the `#262626` default. Pick `light_gray` darker than
+the `#cccccc` grid, or data drawn in it disappears into the grid. The frame
+stays pure black.
+
+### Dark mode
+
+`pgl-dark` is the same look and cycle on warm black `#1e1b18`, with text in
+`#e6e3df`, a `#3c3834` grid and a white frame. The cycle keeps its hexes,
+and every color clears 3:1 there: purple is the lowest at 3.99, then red 4.62
+and blue 5.22. The extended colors keep their names and hexes, and their roles
+swap. `light_gray` (6.71:1) is the prominent gray for baselines and
+annotations, `dark_gray` (2.30:1) recedes into context, and `near_white`
+`#f5f2ee` replaces `near_black`. Write `pk.use("pgl-dark")`, or
+`pk.use("pgl", palette="pgl-dark")`.
 
 ## Recipes
 

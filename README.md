@@ -11,7 +11,7 @@ look takes any palette.
 | `plain`, `plain-dark` | plain | matplotlib's tab10 on white or `#242424` |
 | `rose-pine`, `rose-pine-moon`, `rose-pine-dawn` | plain | [Rosé Pine](https://rosepinetheme.com) |
 | `lilaq`, `lilaq-moon` | lilaq | [lilaq](https://lilaq.org) 0.6.0, default and moon |
-| `pgl` | pgl | seaborn's whitegrid greys, tab10 |
+| `pgl`, `pgl-dark` | pgl | seaborn's whitegrid greys on white, or the same cycle on warm black `#1e1b18`; the lab's eight-color pastel cycle |
 | `zed` | zed | Illustrator's CMYK swatches, warm black `#231F20` |
 
 | Light | Dark |
@@ -19,7 +19,7 @@ look takes any palette.
 | ![plain](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/plain.png) | ![plain-dark](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/plain-dark.png) |
 | ![rose-pine-dawn](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/rose-pine-dawn.png) | ![rose-pine](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/rose-pine.png) |
 | ![lilaq](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/lilaq.png) | ![lilaq-moon](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/lilaq-moon.png) |
-| ![pgl](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/pgl.png) | |
+| ![pgl](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/pgl.png) | ![pgl-dark](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/pgl-dark.png) |
 | ![zed](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/zed.png) | |
 
 [`rose-pine-moon`](https://github.com/ramirc0/poikilos/blob/main/assets/gallery/rose-pine-moon.png)

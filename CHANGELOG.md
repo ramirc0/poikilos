@@ -11,6 +11,21 @@ and each theme's look.
   image baselines and a line here.
 - A bug fix that leaves the API and the looks alone is a patch release.
 
+## Unreleased
+
+### Added
+
+- Theme `pgl-dark` and palette `pgl-dark`: the pgl cycle and look on warm
+  black `#1e1b18`. The cycle keeps its hexes, and each color clears 3:1 on the
+  background. `near_white` takes the place of `near_black`.
+
+### Changed
+
+- The `pgl` cycle is now eight pastel colors (blue, yellow, pink, cyan, red,
+  green, purple, orange) in place of tab10. The palette also names
+  `light_gray`, `dark_gray` and `near_black` for context, baselines and text;
+  they are not in the cycle. The pgl image baseline and gallery are redrawn.
+
 ## 1.3.0 (2026-11-14)
 
 ### Added
