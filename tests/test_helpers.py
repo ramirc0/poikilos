@@ -1338,6 +1338,21 @@ def test_trim_spines_ignores_marker_values_a_log_axis_cannot_show():
     plt.close(fig)
 
 
+def test_trim_spines_clears_shared_markers_whichever_axes_is_trimmed_first():
+    limits = []
+    for first in (0, 1):
+        with pk.context("pgl"):
+            fig, axes = plt.subplots(1, 2, sharey=True, figsize=(6, 3))
+            axes[0].plot([0, 1], [2, 8])
+            axes[1].scatter([0, 1], [2, 8])
+            trim_spines(axes[first])
+            trim_spines(axes[1 - first])
+            limits.append(axes[0].get_ylim())
+        plt.close(fig)
+    assert limits[0] == pytest.approx(limits[1])
+    assert limits[0][0] < 2 and limits[0][1] > 8
+
+
 def test_trim_spines_gives_lines_without_markers_the_usual_fit():
     # No marker has a size, so the 15% rule of the end ticks alone applies.
     (_, high), _, (x_bounds, _) = _limits_after(lambda ax: ax.plot([3, 10.0], [0, 1]))

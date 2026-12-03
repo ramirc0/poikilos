@@ -172,31 +172,43 @@ def _filled_interval(ax, name):
 
 
 def _point_extents(ax, name):
-    """Each point artist's extent along ``name`` and its rendered radius in points."""
+    """Each point artist's extent along ``name`` and its rendered radius in points.
+
+    Like :func:`_data_interval`, it covers ``ax`` and the axes that share its limits.
+    """
     index = 0 if name == "x" else 1
-    # A log axis cannot show values <= 0, so they have no marker to clear.
-    within = (ax.xaxis if name == "x" else ax.yaxis).limit_range_for_scale
+    group = ax.get_shared_x_axes() if name == "x" else ax.get_shared_y_axes()
     out = []
-    for line in ax.lines:
-        if line.get_marker() in (None, "None", "", " ") or line.get_markersize() <= 0:
-            continue
-        values = np.asarray(line.get_xydata(), float)[:, index]
-        values = values[np.isfinite(values)]
-        if values.size:
-            radius = (line.get_markersize() + line.get_markeredgewidth()) / 2
-            out.append((*within(values.min(), values.max()), radius))
-    for collection in ax.collections:
-        if not isinstance(collection, PathCollection):
-            continue
-        offsets = np.ma.filled(np.ma.asarray(collection.get_offsets(), float), np.nan)
-        values = offsets[:, index] if offsets.size else np.array([])
-        values = values[np.isfinite(values)]
-        if values.size:
-            sizes = np.asarray(collection.get_sizes(), float)
-            area = sizes.max() if sizes.size else mpl.rcParams["lines.markersize"] ** 2
-            widths = np.asarray(collection.get_linewidths(), float)
-            radius = np.sqrt(area) / 2 + (widths.max() if widths.size else 0) / 2
-            out.append((*within(values.min(), values.max()), radius))
+    for other in group.get_siblings(ax):
+        # A log axis cannot show values <= 0, so they have no marker to clear.
+        within = (other.xaxis if name == "x" else other.yaxis).limit_range_for_scale
+        for line in other.lines:
+            if (
+                line.get_marker() in (None, "None", "", " ")
+                or line.get_markersize() <= 0
+            ):
+                continue
+            values = np.asarray(line.get_xydata(), float)[:, index]
+            values = values[np.isfinite(values)]
+            if values.size:
+                radius = (line.get_markersize() + line.get_markeredgewidth()) / 2
+                out.append((*within(values.min(), values.max()), radius))
+        for collection in other.collections:
+            if not isinstance(collection, PathCollection):
+                continue
+            offsets = np.ma.filled(
+                np.ma.asarray(collection.get_offsets(), float), np.nan
+            )
+            values = offsets[:, index] if offsets.size else np.array([])
+            values = values[np.isfinite(values)]
+            if values.size:
+                sizes = np.asarray(collection.get_sizes(), float)
+                area = (
+                    sizes.max() if sizes.size else mpl.rcParams["lines.markersize"] ** 2
+                )
+                widths = np.asarray(collection.get_linewidths(), float)
+                radius = np.sqrt(area) / 2 + (widths.max() if widths.size else 0) / 2
+                out.append((*within(values.min(), values.max()), radius))
     return out
 
 
