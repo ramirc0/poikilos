@@ -130,9 +130,11 @@ on `pgl` and `pgl-blue-dark` on `pgl-dark`.
 - **Strictly positive data:** `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`,
   `pgl-red`, `pgl-green`, `pgl-purple`, `pgl-orange`, in cycle order. A figure
   with several heatmaps gives them consecutive maps: the first blue, the second
-  yellow, the third pink. Each map fades its color in from fully transparent, so
-  the lowest values take the background. It reaches the palette color 60% of the
-  way up, then deepens it to a dark shade of the same hue (OKLCH lightness 0.40).
+  yellow, the third pink. Each map starts from a faint tint of its color, just visible
+  against the background so the lowest value is not mistaken for missing data, fades
+  the color in, then deepens it to a dark shade of the same hue (OKLCH lightness 0.40).
+  Lightness changes evenly along the map: pale yellow reaches its own color early and
+  spends most of the map deepening, and blue spends more of it fading in.
   On white that end has 8.7:1 to 10.1:1 contrast, where the palette color alone had
   1.45:1 (yellow) to 3.28:1 (blue).
 - **On a dark background** use the `-dark` twins, `pgl-blue-dark` and so on. They
