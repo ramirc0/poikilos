@@ -12,6 +12,7 @@ mpl.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import to_rgba
 from matplotlib.ticker import MaxNLocator, NullLocator
 
 import poikilos as pk
@@ -57,8 +58,13 @@ def draw(axes, look, rng):
     ax.set(title="Bars", ylabel="count")
 
     ax = axes["hist"]
-    for shift in (0, 1.5):
-        ax.hist(rng.normal(shift, 1, 500), bins=np.arange(-3, 5.5, 0.5), alpha=0.7)
+    for i, shift in enumerate((0, 1.5)):
+        data, bins = rng.normal(shift, 1, 500), np.arange(-3, 5.5, 0.5)
+        if look == "pgl":
+            # stepfilled outlines the distribution's silhouette, not every bin.
+            ax.hist(data, bins, histtype="stepfilled", facecolor=to_rgba(f"C{i}", 0.7))
+        else:
+            ax.hist(data, bins, alpha=0.7)
     ax.set(title="Histograms", xlabel="value", ylabel="count")
 
     ax = axes["heatmap"]

@@ -17,7 +17,8 @@ and each theme's look.
 
 - `outlines=True` on `use`, `context`, `rc_params` and `poikilos.plotly.template`. A
   palette can name an `outline` color, which becomes the edge of bars, histograms,
-  areas and scatter markers. `outlines=False` leaves them without an edge. `pgl` outlines
+  areas and scatter markers. A histogram outlines its silhouette with
+  `histtype="stepfilled"`, and every bin with the default. `outlines=False` leaves them without an edge. `pgl` outlines
   at 0.75 pt in `#4c4c4c`, and `pgl-dark` in `#c0c0c0`, the same lightness distance from
   its background. Pale fills such as yellow at 0.7 opacity (1.30:1 on white) otherwise
   fade into the page. Other themes are unchanged.

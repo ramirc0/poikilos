@@ -49,7 +49,7 @@ def template(theme="zed", *, palette=None, outlines=True):
     palette : str, optional
         A key of :data:`poikilos.PALETTES` that replaces the theme's own palette.
     outlines : bool, default True
-        Draw the palette's outline on bars, histograms and scatter markers, if it has one.
+        Draw the palette's outline on bars and scatter markers, if it has one.
 
     Returns
     -------
@@ -200,6 +200,6 @@ def template(theme="zed", *, palette=None, outlines=True):
                 "width": px(rc["patch.linewidth"]),
             }
         }
+        # Not histograms: plotly outlines each bin, and the look outlines the silhouette.
         data["bar"] = [{"marker": outline}]
-        data["histogram"] = [{"marker": outline}]
     return go.layout.Template(layout=layout, data=data)
