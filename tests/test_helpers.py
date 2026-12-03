@@ -1063,6 +1063,19 @@ def test_trim_spines_keeps_an_axis_inverted_when_its_ticks_stop_short_of_the_dat
     plt.close(fig)
 
 
+def test_trim_spines_leaves_a_log_axis_alone_when_its_ticks_stop_short_of_the_data():
+    # Widening a log view in search of a tick past the data overflows a float.
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.loglog([1e-3, 1e3], [1e-3, 1e3])
+        ax.set_xticks([1e-2, 1, 1e2])
+        before = ax.get_xlim()
+        trim_spines(ax)
+        assert ax.get_xlim() == before
+        assert ax.spines["bottom"].get_bounds() is None
+    plt.close(fig)
+
+
 def test_trim_spines_on_a_date_axis():
     with pk.context("pgl"):
         fig, ax = _pgl_axes()

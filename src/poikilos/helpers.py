@@ -197,7 +197,11 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
     first = last = None
     # Query the locator over a wider view until ticks fall on both sides of the data.
     for _ in range(8):
-        wide = np.ravel(transform.inverted().transform([s_low - pad, s_high + pad]))
+        with np.errstate(over="ignore"):
+            wide = np.ravel(transform.inverted().transform([s_low - pad, s_high + pad]))
+        if not np.isfinite(wide).all():
+            # A log view widened past what a float holds: no tick lies beyond the data.
+            break
         set_lim(*sorted(wide), auto=None)
         ticks = np.asarray(axis.get_major_locator()(), float)
         ticks = np.unique(ticks[np.isfinite(ticks)])
