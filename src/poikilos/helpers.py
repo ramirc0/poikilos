@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib as mpl
 import numpy as np
 from matplotlib import cbook
+from matplotlib.collections import PolyCollection
 from matplotlib.colors import to_rgba
 from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
@@ -128,6 +129,28 @@ def _data_interval(ax, name):
     return (min(lows), max(highs)) if lows else None
 
 
+def _filled_interval(ax, name):
+    """The extent along ``name`` of the filled shapes on ``ax``: bars, histograms, areas."""
+    to_data = ax.transData.inverted()
+    lows, highs = [], []
+    for patch in ax.patches:
+        if patch.get_fill():
+            box = to_data.transform_bbox(patch.get_extents())
+            lows.append(box.x0 if name == "x" else box.y0)
+            highs.append(box.x1 if name == "x" else box.y1)
+    for collection in ax.collections:
+        if isinstance(collection, PolyCollection):
+            box = collection.get_datalim(ax.transData)
+            lows.append(box.x0 if name == "x" else box.y0)
+            highs.append(box.x1 if name == "x" else box.y1)
+    finite = [
+        (lo, hi) for lo, hi in zip(lows, highs) if np.isfinite(lo) and np.isfinite(hi)
+    ]
+    if not finite:
+        return None
+    return min(lo for lo, _ in finite), max(hi for _, hi in finite)
+
+
 def _fit_axis(ax, name, categorical, zero_room=True, line=False):
     """Fit one axis's limits, ticks and line to the data. See :func:`trim_spines`."""
     axis, side = (ax.xaxis, "bottom") if name == "x" else (ax.yaxis, "left")
@@ -194,11 +217,23 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
     # The limits hold all the data, so data past an end tick by up to 15% of a tick spacing is drawn, not cut.
     limits = [min(first, low), max(last, high)]
     if zero_room and axis.get_scale() == "linear":
-        # Data that falls exactly on zero, at the end of the axis, gets some room past it.
+        # Data that falls exactly on zero, at the end of the axis, gets some room past it,
+        # unless a filled shape rests on it: a bar or a histogram sits on the axis line.
         atol = 1e-9 * step
-        if np.isclose(low, 0, atol=atol) and np.isclose(first, 0, atol=atol):
+        filled = _filled_interval(ax, name)
+        rests_low = filled is not None and np.isclose(filled[0], 0, atol=atol)
+        rests_high = filled is not None and np.isclose(filled[1], 0, atol=atol)
+        if (
+            np.isclose(low, 0, atol=atol)
+            and np.isclose(first, 0, atol=atol)
+            and not rests_low
+        ):
             limits[0] = -_NEAR * step
-        if np.isclose(high, 0, atol=atol) and np.isclose(last, 0, atol=atol):
+        if (
+            np.isclose(high, 0, atol=atol)
+            and np.isclose(last, 0, atol=atol)
+            and not rests_high
+        ):
             limits[1] = _NEAR * step
     slack = 1e-9 * max(np.ptp(ticks), 1e-300)
     chosen = ticks[(ticks >= first - slack) & (ticks <= last + slack)]
@@ -229,17 +264,17 @@ def trim_spines(
     15% of the spacing between ticks, whichever side of the edge it is on. Otherwise it is the
     first tick beyond the edge, so the line does not end under a bar, a marker or a line.
 
-    **Zero gets room.** Data that falls exactly on zero at the end of an axis, such as a
-    line plot that starts at zero, keeps its tick at zero and stands the limit out 15% of
-    a tick spacing past it.
+    **Zero gets room, unless a shape rests on it.** A line or a point that falls exactly on
+    zero at the end of an axis keeps its tick at zero and stands the limit out 15% of a
+    tick spacing past it. A filled shape that rests on zero, such as a bar, a histogram
+    or an area, sits on the axis line instead: its baseline is at zero, the limit is zero.
 
     **A categorical axis has no line.** With ``categorical_x=True`` the bottom axis loses
     its line and its tick marks and keeps its labels, 6 pt from the axes; the left axis
     does the same with ``categorical_y=True``, and a heatmap passes both. The value axis
-    beside it then has no line to stand clear of, so data on zero, such as a bar chart's
-    baseline, sits on the edge of the axes with no room past it. The limits are left as
-    they are. ``categorical_line=True`` keeps the full-width line, the tick marks and the
-    room past zero.
+    beside it then has no line to stand clear of, so data on zero sits on the edge of the
+    axes with no room past it. The limits are left as they are. ``categorical_line=True``
+    keeps the full-width line and the tick marks.
 
     An axis whose limits were set by hand (``ax.set_ylim``), such as a zoom, keeps them;
     its line ends on the first and last tick in view. Axes that share limits are fitted
@@ -263,7 +298,7 @@ def trim_spines(
         The left axis holds categories: no line, no tick marks (horizontal bars,
         heatmaps).
     categorical_line : bool, default False
-        Keep a categorical axis's full-width line, tick marks and the room past zero.
+        Keep a categorical axis's full-width line and tick marks.
     """
     ax.get_figure(root=True).draw_without_rendering()
     # With no line on the other axis, a baseline on zero needs no room to stand clear of it.

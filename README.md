@@ -189,15 +189,16 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   line (`pgl`). The limits are the first and last tick, widened to hold all the
   data, the axis line runs between the ticks, and the tick marks get round ends. An end tick is the tick
   nearest the data's edge when that is within 15% of the spacing between ticks,
-  and otherwise the first tick beyond the edge. Data that falls exactly on zero
-  at the end of an axis, such as a bar chart's baseline, keeps its tick at zero
-  and the limit stands out 15% of a tick spacing past it. A categorical axis
+  and otherwise the first tick beyond the edge. A line or a point that falls exactly
+  on zero at the end of an axis keeps its tick at zero, and the limit stands out
+  15% of a tick spacing past it. A filled shape that rests on zero, such as a bar, a
+  histogram or an area, sits on the axis line: the baseline is at zero, the limit is
+  zero. A categorical axis
   (`categorical_x`, `categorical_y`, both for a heatmap) gets no axis line and no tick
   marks, only its labels, 6 pt from the axes, and its limits are left alone. The value
-  axis beside it then has no line to stand clear of, so a bar baseline on zero sits on
-  the edge of the axes with no room past it. `categorical_line=True` keeps the
-  full-width line, the tick marks and that room. An axis whose limits were set by hand
-  keeps them. Unlike `despine`, it does not move the spines. Call it after everything
+  axis beside it then has no line to stand clear of, so data on zero sits on the edge
+  of the axes with no room past it. `categorical_line=True` keeps the full-width line
+  and the tick marks. An axis whose limits were set by hand keeps them. Unlike `despine`, it does not move the spines. Call it after everything
   is drawn.
 - `zero_line(ax, axis="y", **line_kwargs)` draws a bold line at zero, for
   values that change sign. It uses the frame color at twice the grid width.

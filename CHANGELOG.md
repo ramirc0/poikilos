@@ -39,12 +39,14 @@ and each theme's look.
   hold all the data, the axis line runs between the ticks and the tick marks get
   round ends. An end tick is
   the tick nearest the data's edge when that is within 15% of the spacing
-  between ticks, and otherwise the first tick beyond it. Data that falls exactly
-  on zero at the end of an axis keeps its tick at zero and the limit stands out
-  15% of a tick spacing past it. A categorical axis gets no axis line and no
-  tick marks, only its labels, and keeps its limits; the value axis beside it
-  then has no room past a zero baseline. `categorical_line=True` keeps the
-  line, the ticks and the room. An axis with limits set by hand keeps its limits.
+  between ticks, and otherwise the first tick beyond it. A line or a point that
+  falls exactly on zero at the end of an axis keeps its tick at zero and the
+  limit stands out 15% of a tick spacing past it. A filled shape that rests on
+  zero (a bar, a histogram, an area) sits on the axis line, with the limit at
+  zero. A categorical axis gets no axis line and no tick marks, only its labels,
+  and keeps its limits; the value axis beside it then has no room past zero.
+  `categorical_line=True` keeps the line and the ticks. An axis with limits set
+  by hand keeps its limits.
   `colorbar` rounds its ticks too.
 - Theme `pgl-dark` and palette `pgl-dark`: the pgl cycle and look on warm
   black `#1e1b18`. The cycle keeps its hexes, and each color clears 3:1 on the

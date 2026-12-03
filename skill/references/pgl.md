@@ -34,13 +34,16 @@ Call `pk.trim_spines(ax)` after everything is drawn. It fits each continuous axi
 to its data. The limits are the first and last tick, widened to hold all the data, the
 line runs between the ticks, and the tick marks get round ends. An end tick is the tick nearest the data's edge
 when that is within 15% of the spacing between ticks, and otherwise the first tick
-beyond the edge, so the line does not end under a bar, a marker or a line. Data that falls
-exactly on zero at the end of an axis, such as a bar chart's baseline, keeps its tick
-at zero and the limit stands out 15% of a tick spacing past it. A categorical axis
+beyond the edge, so the line does not end under a bar, a marker or a line. A line or a
+point that falls exactly on zero at the end of an axis keeps its tick at zero, and the
+limit stands out 15% of a tick spacing past it. A filled shape that rests on zero (a
+bar, a histogram, an area) sits on the axis line instead: its baseline is at zero and
+so is the limit. An outline-only histogram (`histtype="step"`) is a line, so it keeps
+the room. A categorical axis
 (`categorical_x`, `categorical_y`, both for a heatmap) gets no line and no tick marks,
-only its labels, and keeps its limits; the value axis beside it then starts flush on
-zero, with no room past it. `categorical_line=True` keeps the full-width line, the ticks
-and that room. An axis with limits set by hand keeps its limits. The look alone gives
+only its labels, and keeps its limits; the value axis beside it then has no room past
+zero. `categorical_line=True` keeps the full-width line and the ticks. An axis with
+limits set by hand keeps its limits. The look alone gives
 full-width lines and square tick ends.
 
 Do not call `despine` on this look. It offsets the spines by 10 pt and refits
