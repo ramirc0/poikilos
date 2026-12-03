@@ -52,6 +52,8 @@ and each theme's look.
 
 ### Changed
 
+- The `pgl` and `pgl-dark` boxplot median is the cycle's blue and the mean marker its
+  pink, in place of orange and green.
 - The `pgl` look draws a bottom and a left axis line with outward ticks, in place
   of no spines and no ticks, and its default colormap is `pgl-blue` (`pgl-blue-dark` on `pgl-dark`). The plotly
   template shows the same lines and outward ticks, but plotly cannot trim an
