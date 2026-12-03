@@ -878,6 +878,18 @@ def test_trim_spines_puts_negative_bars_and_horizontal_bars_on_the_axis():
     plt.close(fig)
 
 
+def test_trim_spines_puts_a_shared_axis_on_zero_whichever_axes_is_trimmed_first():
+    for first in (0, 1):
+        with pk.context("pgl"):
+            fig, axes = plt.subplots(1, 2, sharey=True, figsize=(6, 3))
+            axes[0].hist(np.random.default_rng(0).normal(0, 1, 300), bins=12)
+            axes[1].plot([0, 1, 2], [0, 30, 60])
+            trim_spines(axes[first])
+            trim_spines(axes[1 - first])
+            assert min(axes[0].get_ylim()) == 0
+        plt.close(fig)
+
+
 def test_trim_spines_gives_a_line_or_an_unfilled_histogram_room_past_zero():
     with pk.context("pgl"):
         fig, (outline, line) = plt.subplots(1, 2, figsize=(7, 3))
