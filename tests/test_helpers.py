@@ -775,8 +775,8 @@ def _limits_after(plot, **kwargs):
 
 
 def test_trim_spines_ends_the_axis_on_a_tick_within_15_percent_of_a_spacing():
-    # The ticks here are 2 or 2.5 apart, so 0.2 is well inside 15% of a spacing.
-    for edge in (10.0, 10.2, 9.8):
+    # The ticks here are 1 apart, so 0.1 is inside 15% of a spacing.
+    for edge in (10.0, 10.1, 9.9):
         (_, high), _, (x_bounds, _) = _limits_after(
             lambda ax, edge=edge: ax.plot([3, edge], [0, 1])
         )
@@ -786,10 +786,22 @@ def test_trim_spines_ends_the_axis_on_a_tick_within_15_percent_of_a_spacing():
 
 
 def test_trim_spines_adds_a_tick_when_the_nearest_is_further_than_15_percent():
-    # 0.6 past the tick at 10 is more than 15% of a spacing of 2 or 2.5.
+    # 0.6 past the tick at 10 is more than 15% of a spacing of 1.
     (_, high), _, (x_bounds, _) = _limits_after(lambda ax: ax.plot([3, 10.6], [0, 1]))
     assert x_bounds[1] > 10.6
     assert high == x_bounds[1]
+
+
+def test_trim_spines_spaces_the_ticks_as_matplotlib_does():
+    with pk.context("pgl"):
+        fig, (plain, trimmed) = plt.subplots(1, 2, figsize=(8, 3))
+        for ax in (plain, trimmed):
+            ax.plot([0, 1], [12, 87])
+        trim_spines(trimmed)
+        fig.canvas.draw()
+        assert np.diff(trimmed.get_yticks())[0] == np.diff(plain.get_yticks())[0]
+        assert trimmed.get_ylim() == (10, 90)
+    plt.close(fig)
 
 
 def test_trim_spines_ends_ticks_and_line_on_the_limits():
@@ -971,7 +983,7 @@ def test_trim_spines_fits_axes_that_share_limits_to_all_their_data():
         assert left.get_ylim() == right.get_ylim()
         assert left.spines["left"].get_bounds() == right.spines["left"].get_bounds()
         low, high = sorted(left.get_ylim())
-        assert low < -1 and high > 7
+        assert low <= -1 and high >= 7
     plt.close(fig)
 
 

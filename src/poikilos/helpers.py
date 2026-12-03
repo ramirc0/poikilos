@@ -193,9 +193,12 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
         return (beyond.min() if upper else beyond.max()) if beyond.size else None
 
     # A single value has no extent to widen by, so widen by its own size, or a decade.
-    pad = 0.5 * span or 0.5 * max(abs(s_low), 1.0)
+    widen = 0.5 * span or 0.5 * max(abs(s_low), 1.0)
+    # The locator spaces its ticks for the view it is asked about, and a wider view gets
+    # coarser ticks. Ask about the data's own extent first. Widen only while no tick
+    # lies beyond the data, as on a date axis.
+    pad = 0.0 if span else widen
     first = last = None
-    # Query the locator over a wider view until ticks fall on both sides of the data.
     for _ in range(8):
         with np.errstate(over="ignore"):
             wide = np.ravel(transform.inverted().transform([s_low - pad, s_high + pad]))
@@ -216,7 +219,7 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
         )
         if first is not None and last is not None:
             break
-        pad *= 2
+        pad = max(2 * pad, widen)
     set_lim(*view[::-1] if inverted else view, auto=None)
     if first is None or last is None:
         return
