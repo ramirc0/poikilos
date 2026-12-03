@@ -89,15 +89,12 @@ def _ramp(color, name, dark):
 
 
 def _diverging(low, high, name):
-    (lr, lg, lb), (hr, hg, hb) = to_rgb(low), to_rgb(high)
+    t = np.linspace(0, 1, _N)
     # The middle is fully transparent. Its color is the end's own, so it never tints it.
-    points = [
-        (0.0, (lr, lg, lb, 1.0)),
-        (0.5, (lr, lg, lb, 0.0)),
-        (0.5, (hr, hg, hb, 0.0)),
-        (1.0, (hr, hg, hb, 1.0)),
-    ]
-    return LinearSegmentedColormap.from_list(name, points, N=_N)
+    # One row per entry, because matplotlib 3.11.0 rejects two stops at 0.5.
+    rgb = np.where(t[:, None] < 0.5, to_rgb(low), to_rgb(high))
+    rgba = np.column_stack([rgb, np.abs(2 * t - 1)])
+    return LinearSegmentedColormap.from_list(name, rgba, N=_N)
 
 
 def _register():
