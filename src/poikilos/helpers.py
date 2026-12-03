@@ -124,6 +124,9 @@ def _data_interval(ax, name):
     for other in group.get_siblings(ax):
         low, high = other.dataLim.intervalx if name == "x" else other.dataLim.intervaly
         if np.isfinite(low) and np.isfinite(high):
+            # A log axis cannot show values <= 0, such as a bar's base at 0.
+            axis = other.xaxis if name == "x" else other.yaxis
+            low, high = axis.limit_range_for_scale(low, high)
             lows.append(low)
             highs.append(high)
     return (min(lows), max(highs)) if lows else None

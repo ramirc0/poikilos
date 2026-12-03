@@ -984,6 +984,24 @@ def test_trim_spines_on_a_log_axis_ends_on_the_decades_of_the_data():
     plt.close(fig)
 
 
+def test_trim_spines_on_a_log_axis_starts_at_the_decade_below_a_base_at_zero():
+    # Bars and histograms rise from 0, which a log axis cannot show.
+    for plot in (
+        lambda ax: ax.bar([1, 2, 3], [5, 50, 500]),
+        lambda ax: ax.hist(np.repeat([1, 2, 3], [5, 50, 500]), bins=3),
+    ):
+        with pk.context("pgl"):
+            fig, ax = _pgl_axes()
+            plot(ax)
+            ax.set_yscale("log")
+            trim_spines(ax)
+            assert sorted(ax.get_ylim()) == pytest.approx([1, 1000])
+            assert ax.spines["left"].get_bounds() == pytest.approx((1, 1000))
+            # The base at 0 is outside the limits, so the bars stay clipped.
+            assert all(bar.get_clip_on() for bar in ax.patches)
+        plt.close(fig)
+
+
 def test_trim_spines_on_a_single_value_and_an_empty_axes():
     with pk.context("pgl"):
         fig, (one, empty) = plt.subplots(1, 2, figsize=(5, 3))
