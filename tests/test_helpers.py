@@ -829,13 +829,56 @@ def test_trim_spines_gives_a_bar_baseline_no_room_when_the_categories_have_no_li
     plt.close(fig)
 
 
-def test_trim_spines_keeps_the_room_past_zero_when_the_category_line_is_kept():
+def test_trim_spines_puts_filled_shapes_on_the_axis_line_even_with_the_category_line():
     with pk.context("pgl"):
         fig, ax = _pgl_axes()
         ax.bar(list("abc"), [3.2, 1.4, 4.8])
         trim_spines(ax, categorical_x=True, categorical_line=True)
-        ticks = ax.get_yticks()
-        assert min(ax.get_ylim()) == pytest.approx(-0.15 * (ticks[1] - ticks[0]))
+        assert min(ax.get_ylim()) == 0
+    plt.close(fig)
+
+
+@pytest.mark.parametrize("histtype", ["bar", "stepfilled"])
+def test_trim_spines_puts_a_histogram_on_the_x_axis(histtype):
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.hist(
+            np.random.default_rng(0).normal(0, 1, 300),
+            np.arange(-3, 3.5, 0.5),
+            histtype=histtype,
+        )
+        trim_spines(ax)
+        assert min(ax.get_ylim()) == 0
+        assert ax.spines["left"].get_bounds()[0] == 0
+    plt.close(fig)
+
+
+def test_trim_spines_puts_negative_bars_and_horizontal_bars_on_the_axis():
+    with pk.context("pgl"):
+        fig, (down, side) = plt.subplots(1, 2, figsize=(7, 3))
+        down.bar(list("abc"), [-3.2, -1.4, -4.8])
+        side.barh(list("abc"), [3.2, 1.4, 4.8])
+        trim_spines(down, categorical_x=True, categorical_line=True)
+        trim_spines(side, categorical_y=True, categorical_line=True)
+        assert max(down.get_ylim()) == 0
+        assert min(side.get_xlim()) == 0
+    plt.close(fig)
+
+
+def test_trim_spines_gives_a_line_or_an_unfilled_histogram_room_past_zero():
+    with pk.context("pgl"):
+        fig, (outline, line) = plt.subplots(1, 2, figsize=(7, 3))
+        outline.hist(
+            np.random.default_rng(0).normal(0, 1, 300),
+            np.arange(-3, 3.5, 0.5),
+            histtype="step",
+        )
+        line.plot([0, 1, 2], [0, 1, 2])
+        trim_spines(outline)
+        trim_spines(line)
+        for ax in (outline, line):
+            ticks = ax.get_yticks()
+            assert min(ax.get_ylim()) == pytest.approx(-0.15 * (ticks[1] - ticks[0]))
     plt.close(fig)
 
 

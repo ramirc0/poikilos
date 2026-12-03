@@ -55,7 +55,8 @@ later and matplotlib 3.11 or later.
 8. **pgl look: never call `despine`; call `pk.trim_spines(ax)` last on every
    axes.** `despine` offsets the spines and refits the limits. `trim_spines` fits
    each continuous axis to its data (end ticks within 15% of a tick spacing of its
-   edge, or one beyond; room past a zero line) and rounds the tick ends. Pass
+   edge, or one beyond; room past a zero line, but filled shapes such as bars and
+   histograms sit on it) and rounds the tick ends. Pass
    `categorical_x=True` (or `categorical_y=True`) for a categorical axis, which
    gets no line and no tick marks, only labels; heatmaps pass both. Color heatmaps with the `pgl-*`
    colormaps: consecutive maps (blue, yellow, pink, ...) for positive data (the
