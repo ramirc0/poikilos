@@ -351,6 +351,8 @@ def colorbar(mappable, ax=None, *, width=0.045, pad=0.04, **kwargs):
     """
     ax = mappable.axes if ax is None else ax
     cax = ax.inset_axes([1 + pad, 0, width, 1])
+    # A look's grid would show through a colormap that fades to transparent.
+    cax.grid(False)
     cbar = ax.get_figure(root=True).colorbar(mappable, cax=cax, **kwargs)
     cbar.outline.set_visible(False)
     _round_ticks(cax)
