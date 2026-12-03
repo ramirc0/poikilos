@@ -6,7 +6,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
-from matplotlib.colors import to_rgb, to_rgba
+from matplotlib.colors import to_hex, to_rgb, to_rgba
 from matplotlib.markers import CapStyle
 from matplotlib.patches import BoxStyle
 from matplotlib.ticker import NullLocator
@@ -1179,4 +1179,60 @@ def test_colorbar_rounds_its_tick_marks():
     ticks = cbar.ax.yaxis.get_major_ticks()
     assert ticks
     assert all(t.tick2line._marker.get_capstyle() == CapStyle.round for t in ticks)
+    plt.close(fig)
+
+
+def test_trim_spines_takes_the_outline_off_spans_and_bands_but_not_off_bars():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        bar = ax.bar([1], [1])[0]
+        span = ax.axvspan(1.2, 1.8, alpha=0.3)
+        marked = ax.axvspan(2.2, 2.8, alpha=0.3, edgecolor="red")
+        band = ax.fill_between([0, 4], 0.5, 1.5, alpha=0.3)
+        area = ax.stackplot([0, 4], [1, 2])[0]
+        scatter = ax.scatter([2], [1])
+        trim_spines(ax)
+        assert to_hex(bar.get_edgecolor()) == "#4c4c4c"
+        assert to_hex(scatter.get_edgecolor()[0]) == "#4c4c4c"
+        assert span.get_edgecolor()[3] == 0
+        assert len(band.get_edgecolor()) == 0 and len(area.get_edgecolor()) == 0
+        # An edge color chosen by hand stays.
+        assert to_hex(marked.get_edgecolor()) == "#ff0000"
+    plt.close(fig)
+
+
+@pytest.mark.parametrize("kind", ["imshow", "pcolormesh", "hist2d", "contourf"])
+def test_trim_spines_puts_filled_pixels_and_regions_on_the_axis_line(kind):
+    rng = np.random.default_rng(0)
+    z = rng.random((8, 10))
+    xs, ys = np.meshgrid(np.linspace(0, 9, 10), np.linspace(0, 7, 8))
+    draw = {
+        "imshow": lambda ax: ax.imshow(z, extent=(0, 10, 0, 8), aspect="auto"),
+        "pcolormesh": lambda ax: ax.pcolormesh(xs, ys, z, shading="nearest"),
+        "hist2d": lambda ax: ax.hist2d(
+            rng.random(400) * 10, rng.random(400) * 8, bins=8
+        ),
+        "contourf": lambda ax: ax.contourf(xs, ys, z),
+    }[kind]
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        draw(ax)
+        trim_spines(ax)
+        data_x = ax.dataLim.intervalx
+        data_y = ax.dataLim.intervaly
+        # Whatever the data's edge, none of the zero room is added where the shape starts at zero.
+        for limits, (lo, _) in ((ax.get_xlim(), data_x), (ax.get_ylim(), data_y)):
+            if np.isclose(lo, 0):
+                assert min(limits) == 0
+    plt.close(fig)
+
+
+def test_trim_spines_still_gives_contour_lines_room_past_zero():
+    z = np.random.default_rng(0).random((8, 10))
+    xs, ys = np.meshgrid(np.linspace(0, 9, 10), np.linspace(0, 7, 8))
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.contour(xs, ys, z)
+        trim_spines(ax)
+        assert min(ax.get_xlim()) < 0
     plt.close(fig)

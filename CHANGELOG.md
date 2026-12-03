@@ -16,8 +16,9 @@ and each theme's look.
 ### Added
 
 - `outlines=True` on `use`, `context`, `rc_params` and `poikilos.plotly.template`. A
-  palette can name an `outline` color, which becomes the edge of bars, histograms,
-  areas and scatter markers. A histogram outlines its silhouette with
+  palette can name an `outline` color, which becomes the edge of bars, histograms
+  and scatter markers. `trim_spines` takes it off span highlights and filled bands
+  (`axvspan`, `fill_between`, `stackplot`), which it also reaches. A histogram outlines its silhouette with
   `histtype="stepfilled"`, and every bin with the default. `outlines=False` leaves them without an edge. `pgl` outlines
   at 0.75 pt in `#4c4c4c`, and `pgl-dark` in `#c0c0c0`, the same lightness distance from
   its background. Pale fills such as yellow at 0.7 opacity (1.30:1 on white) otherwise
@@ -43,7 +44,8 @@ and each theme's look.
   between ticks, and otherwise the first tick beyond it. A line or a point that
   falls exactly on zero at the end of an axis keeps its tick at zero and the
   limit stands out 15% of a tick spacing past it. A filled shape that rests on
-  zero (a bar, a histogram, an area) sits on the axis line, with the limit at
+  zero (a bar, a histogram, an area, an image, a `pcolormesh`, a `contourf`) sits on
+  the axis line, with the limit at
   zero. A categorical axis gets no axis line and no tick marks, only its labels,
   and keeps its limits; the value axis beside it then has no room past zero.
   `categorical_line=True` keeps the line and the ticks. An axis with limits set

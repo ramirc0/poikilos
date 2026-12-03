@@ -5,8 +5,9 @@ from pathlib import Path
 import matplotlib as mpl
 import numpy as np
 from matplotlib import cbook
-from matplotlib.collections import PolyCollection
-from matplotlib.colors import to_rgba
+from matplotlib.collections import PolyCollection, QuadMesh
+from matplotlib.colors import to_hex, to_rgba
+from matplotlib.contour import ContourSet
 from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 from matplotlib.markers import CapStyle, MarkerStyle
@@ -133,7 +134,7 @@ def _data_interval(ax, name):
 
 
 def _filled_interval(ax, name):
-    """The extent along ``name`` of the filled shapes: bars, histograms, areas.
+    """The extent along ``name`` of the filled shapes: bars, histograms, areas, images.
 
     Like :func:`_data_interval`, it covers ``ax`` and the axes that share its limits.
     """
@@ -147,10 +148,18 @@ def _filled_interval(ax, name):
                 lows.append(box.x0 if name == "x" else box.y0)
                 highs.append(box.x1 if name == "x" else box.y1)
         for collection in other.collections:
-            if isinstance(collection, PolyCollection):
+            filled = isinstance(collection, PolyCollection | QuadMesh) or (
+                isinstance(collection, ContourSet) and collection.filled
+            )
+            if filled:
                 box = collection.get_datalim(other.transData)
                 lows.append(box.x0 if name == "x" else box.y0)
                 highs.append(box.x1 if name == "x" else box.y1)
+        for image in other.images:
+            # imshow, and pcolormesh's cousins that draw pixels: the extent is the shape.
+            left, right, bottom, top = image.get_extent()
+            lows.append(min(left, right) if name == "x" else min(bottom, top))
+            highs.append(max(left, right) if name == "x" else max(bottom, top))
     finite = [
         (lo, hi) for lo, hi in zip(lows, highs) if np.isfinite(lo) and np.isfinite(hi)
     ]
@@ -261,6 +270,27 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
     spine.set_bounds(chosen.min(), chosen.max())
 
 
+def _unoutline(ax):
+    """Take the theme's outline off span highlights and filled bands, which it also reaches."""
+    if not mpl.rcParams["patch.force_edgecolor"]:
+        return
+    outline = to_hex(mpl.rcParams["patch.edgecolor"])
+    for patch in ax.patches:
+        # axvspan and axhspan draw in a blend of axes and data coordinates; bars, histograms
+        # and other shapes in data coordinates.
+        outside = patch.get_data_transform() is not ax.transData
+        if outside and to_hex(patch.get_edgecolor()) == outline:
+            patch.set_edgecolor("none")
+    for collection in ax.collections:
+        # fill_between and stackplot: a band is a highlight, not a shape to outline.
+        if isinstance(collection, PolyCollection) and not isinstance(
+            collection, QuadMesh
+        ):
+            edges = collection.get_edgecolor()
+            if len(edges) and all(to_hex(edge) == outline for edge in edges):
+                collection.set_edgecolor("none")
+
+
 def _round_ticks(*axes):
     """Give the tick marks round ends. The end on the axis line sits under the line."""
     for ax in axes:
@@ -286,7 +316,7 @@ def trim_spines(
     **Zero gets room, unless a shape rests on it.** A line or a point that falls exactly on
     zero at the end of an axis keeps its tick at zero and stands the limit out 15% of a
     tick spacing past it. A filled shape that rests on zero, such as a bar, a histogram
-    or an area, sits on the axis line instead: its baseline is at zero, the limit is zero.
+    an area or an image (``imshow``, ``pcolormesh``, ``contourf``), sits on the axis line instead: its baseline is at zero, the limit is zero.
 
     **A categorical axis has no line.** With ``categorical_x=True`` the bottom axis loses
     its line and its tick marks and keeps its labels, 6 pt from the axes; the left axis
@@ -301,6 +331,9 @@ def trim_spines(
     size after layout; the ticks are then fixed. The limits hold all the data, so data
     that runs past an end tick by up to 15% of a tick spacing is drawn in full, and
     artists that meet the limits are unclipped.
+
+    It also takes the theme's outline (see ``outlines`` in :func:`poikilos.use`) off span
+    highlights and filled bands, which the outline reaches but should not outline.
 
     Unlike :func:`despine`, the spines stay put. Call after everything on the figure is
     drawn, titles and legends included, because the fit reads the data and later
@@ -326,6 +359,7 @@ def trim_spines(
     _fit_axis(ax, "x", categorical_x, zero_room=not bare_y, line=categorical_line)
     _fit_axis(ax, "y", categorical_y, zero_room=not bare_x, line=categorical_line)
     _round_ticks(ax)
+    _unoutline(ax)
     _unclip(ax)
 
 

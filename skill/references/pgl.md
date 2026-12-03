@@ -14,8 +14,9 @@ seaborn's `whitegrid` style with a bottom and a left axis line.
 - A dashed `#cccccc` grid on both axes, below the data, at matplotlib's default
   0.8 pt.
 - Text and tick labels in seaborn's `#262626`, and the eight-color cycle below.
-- A 0.75 pt outline around filled shapes: bars, histograms, areas and scatter
-  markers. Pass `histtype="stepfilled"` to `ax.hist` so the outline follows the
+- A 0.75 pt outline around bars, histograms and scatter markers. Span highlights and
+  filled bands (`axvspan`, `fill_between`, `stackplot`) get none: `trim_spines` takes the
+  default outline off them. Pass `histtype="stepfilled"` to `ax.hist` so the outline follows the
   distribution's silhouette; the default `"bar"` outlines every bin. It is `#4c4c4c` on `pgl` and `#c0c0c0` on `pgl-dark`, which sits the same
   lightness distance from `#1e1b18` as `#4c4c4c` does from white. The pale cycle
   colors need it: yellow at the histogram's 0.7 opacity is 1.30:1 against white. The
@@ -37,7 +38,7 @@ when that is within 15% of the spacing between ticks, and otherwise the first ti
 beyond the edge, so the line does not end under a bar, a marker or a line. A line or a
 point that falls exactly on zero at the end of an axis keeps its tick at zero, and the
 limit stands out 15% of a tick spacing past it. A filled shape that rests on zero (a
-bar, a histogram, an area) sits on the axis line instead: its baseline is at zero and
+bar, a histogram, an area, an image, a `pcolormesh`, a `contourf`) sits on the axis line instead: its baseline is at zero and
 so is the limit. An outline-only histogram (`histtype="step"`) is a line, so it keeps
 the room. A categorical axis
 (`categorical_x`, `categorical_y`, both for a heatmap) gets no line and no tick marks,
