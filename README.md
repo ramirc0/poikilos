@@ -72,8 +72,9 @@ with pk.context("lilaq"):
 top. `use()`, `context()` and `rc_params()` all take both.
 
 `outlines=True` is on by default. A palette that names an outline color, as `pgl`
-and `pgl-dark` do, draws it around filled shapes: bars, histograms, areas and
-scatter markers, at 0.75 pt. `outlines=False` leaves them without an edge, as
+and `pgl-dark` do, draws it around bars, histograms and scatter markers at 0.75 pt. Span
+highlights and filled bands (`axvspan`, `fill_between`) get none: `trim_spines` takes
+the default outline off them. `outlines=False` leaves them without an edge, as
 matplotlib does. For histograms, pass `histtype="stepfilled"`, so the outline
 follows the distribution's silhouette. The default `"bar"` outlines every bin. Other themes have no outline, so the argument changes nothing for
 them.
@@ -196,7 +197,7 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   and otherwise the first tick beyond the edge. A line or a point that falls exactly
   on zero at the end of an axis keeps its tick at zero, and the limit stands out
   15% of a tick spacing past it. A filled shape that rests on zero, such as a bar, a
-  histogram or an area, sits on the axis line: the baseline is at zero, the limit is
+  histogram, an area or an image (`imshow`, `pcolormesh`, `contourf`), sits on the axis line: the baseline is at zero, the limit is
   zero. A categorical axis
   (`categorical_x`, `categorical_y`, both for a heatmap) gets no axis line and no tick
   marks, only its labels, 6 pt from the axes, and its limits are left alone. The value

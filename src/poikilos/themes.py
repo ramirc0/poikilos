@@ -83,7 +83,7 @@ class Palette:
         Edge of scatter markers. ``None`` keeps matplotlib's default, the
         marker's face color.
     outline : str or None
-        Edge color of filled shapes (bars, histograms, areas, scatter markers). A palette
+        Edge color of bars, histograms and scatter markers. A palette
         that sets it turns those edges on; ``None`` keeps matplotlib's default, no edge.
     cmap : str or None
         Name of the default colormap, ``image.cmap``. ``None`` keeps matplotlib's
