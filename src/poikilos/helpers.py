@@ -213,7 +213,7 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
         if first is not None and last is not None:
             break
         pad *= 2
-    set_lim(*view, auto=None)
+    set_lim(*view[::-1] if inverted else view, auto=None)
     if first is None or last is None:
         return
     if first >= last:

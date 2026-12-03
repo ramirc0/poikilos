@@ -1050,6 +1050,19 @@ def test_trim_spines_follows_an_inverted_axis_and_repeats_to_the_same_fit():
     plt.close(fig)
 
 
+def test_trim_spines_keeps_an_axis_inverted_when_its_ticks_stop_short_of_the_data():
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.plot([0, 12], [0, 12])
+        ax.set_yticks([0, 5, 10])
+        ax.invert_yaxis()
+        before = ax.get_ylim()
+        trim_spines(ax)
+        assert ax.get_ylim() == before
+        assert ax.yaxis.get_inverted()
+    plt.close(fig)
+
+
 def test_trim_spines_on_a_date_axis():
     with pk.context("pgl"):
         fig, ax = _pgl_axes()
