@@ -71,6 +71,16 @@ with pk.context("lilaq"):
 `palette=` puts another palette on a theme's look. `rc=` sets any rcParams on
 top. `use()`, `context()` and `rc_params()` all take both.
 
+`outlines=True` is on by default. A palette that names an outline color, as `pgl`
+and `pgl-dark` do, draws it around filled shapes: bars, histograms, areas and
+scatter markers, at 0.75 pt. `outlines=False` leaves them without an edge, as
+matplotlib does. Other themes have no outline, so the argument changes nothing for
+them.
+
+```python
+pk.use("pgl", outlines=False)
+```
+
 ```python
 pk.use("lilaq", palette="rose-pine-dawn")  # lilaq look, Rosé Pine Dawn colors
 pk.use("plain", rc={"axes.grid": True})
@@ -83,7 +93,7 @@ by hand, so set them after `use()` or pass them in `rc`.
 
 seaborn's `set_theme()` also resets rcParams. Call it before `pk.use()`.
 
-`pk.rc_params(theme, palette=None)` returns a theme's rcParams as a dict
+`pk.rc_params(theme, palette=None, outlines=True)` returns a theme's rcParams as a dict
 without applying them.
 
 All three default to `zed`, so `pk.use()` applies it.
@@ -104,8 +114,9 @@ dawn.colors["love"]  # '#b4637a', by the palette's own name
 
 A palette sets root colors only: background, foreground, frame, ticks, grid,
 legend edge, boxplot median and mean, and the cycle. It may also set
-`scatter_edge`, the edge of scatter markers. A palette without it keeps
-matplotlib's default, the face color. Legend face, title,
+`scatter_edge`, the edge of scatter markers, and `outline`, the edge of every
+filled shape (scatter markers included, which take it over `scatter_edge`). A
+palette without them keeps matplotlib's default, the face color. Legend face, title,
 `savefig` and hatch colors inherit from those. An `rc=` override of a root
 color therefore carries through to them.
 
@@ -115,8 +126,10 @@ color therefore carries through to them.
 by name. `template(theme)` builds a plotly template from the same theme, so
 interactive figures match the static ones. It reads matplotlib's defaults with
 the theme on top: fonts, colors, spines, inward or outward ticks, line widths,
-the cycle and `image.cmap` as the sequential colorscale. Sizes convert from
-points to CSS pixels at 96/72.
+the cycle and `image.cmap` as the sequential colorscale. A palette's outline
+becomes the line around bars, histograms and scatter markers, and
+`template(theme, outlines=False)` omits it. Sizes convert from points to CSS
+pixels at 96/72.
 
 ```python
 import plotly.graph_objects as go
@@ -224,7 +237,8 @@ the legend, and without `hue` takes the marker from the wrong cycle slot.
 
 **pgl.** The Programmable Genomics Laboratory's look: seaborn's `whitegrid`
 with a bottom and a left axis line, outward ticks on the side of the tick
-labels, and a dashed grid. Call
+labels, a dashed grid, and a 0.75 pt outline on filled shapes (`#4c4c4c`; `#c0c0c0`
+in `pgl-dark`; `outlines=False` turns it off). Call
 `pk.trim_spines(ax)` last to fit each continuous axis to its data, with end ticks
 at or just beyond it and round tick ends.
 Never call `despine` on it, because that offsets the spines and refits the

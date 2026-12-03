@@ -34,7 +34,7 @@ def _css(rgba):
     )
 
 
-def template(theme="zed", *, palette=None):
+def template(theme="zed", *, palette=None, outlines=True):
     """Return a plotly template that draws like a theme.
 
     The template carries the theme's fonts, colors, spines, ticks, line widths
@@ -48,6 +48,8 @@ def template(theme="zed", *, palette=None):
         A key of :data:`poikilos.THEMES`.
     palette : str, optional
         A key of :data:`poikilos.PALETTES` that replaces the theme's own palette.
+    outlines : bool, default True
+        Draw the palette's outline on bars, histograms and scatter markers, if it has one.
 
     Returns
     -------
@@ -69,7 +71,7 @@ def template(theme="zed", *, palette=None):
     >>> fig.layout.template.layout.xaxis.ticks
     'inside'
     """
-    rc = {**mpl.rcParamsDefault, **rc_params(theme, palette)}
+    rc = {**mpl.rcParamsDefault, **rc_params(theme, palette, outlines=outlines)}
 
     def px(points):
         return points * 96 / 72
@@ -175,7 +177,12 @@ def template(theme="zed", *, palette=None):
             "line": {"width": 0}
             if marker_edge == "face"
             else {
-                "width": px(rc["lines.markeredgewidth"]),
+                # An outline's width is the patch width, as in matplotlib's scatter.
+                "width": px(
+                    rc["patch.linewidth"]
+                    if rc["patch.force_edgecolor"]
+                    else rc["lines.markeredgewidth"]
+                ),
                 "color": to_hex(marker_edge),
             },
         },
@@ -185,4 +192,14 @@ def template(theme="zed", *, palette=None):
         kind: [{"colorscale": sequential}]
         for kind in ("heatmap", "contour", "histogram2d", "histogram2dcontour")
     }
-    return go.layout.Template(layout=layout, data={"scatter": [scatter], **colormapped})
+    data = {"scatter": [scatter], **colormapped}
+    if rc["patch.force_edgecolor"]:
+        outline = {
+            "line": {
+                "color": to_hex(rc["patch.edgecolor"]),
+                "width": px(rc["patch.linewidth"]),
+            }
+        }
+        data["bar"] = [{"marker": outline}]
+        data["histogram"] = [{"marker": outline}]
+    return go.layout.Template(layout=layout, data=data)

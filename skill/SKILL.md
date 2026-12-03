@@ -88,8 +88,8 @@ look in Rosé Pine Dawn colors.
 ```python
 import poikilos as pk
 
-pk.use(theme="zed", *, palette=None, rc=None)      # apply globally
-pk.context(theme="zed", *, palette=None, rc=None)  # with-block; restores rcParams on exit
+pk.use(theme="zed", *, palette=None, rc=None, outlines=True)      # apply globally
+pk.context(theme="zed", *, palette=None, rc=None, outlines=True)  # with-block; restores rcParams on exit
 pk.rc_params(theme="zed", palette=None)            # dict, applies nothing
 pk.THEMES                                    # name -> (look, palette)
 pk.PALETTES["rose-pine-dawn"].colors["love"] # palette colors as hex

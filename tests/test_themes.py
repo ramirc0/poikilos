@@ -5,7 +5,10 @@ from itertools import permutations
 from pathlib import Path
 
 import matplotlib as mpl
+import matplotlib.pyplot as plt
+import numpy as np
 import pytest
+from matplotlib.colors import to_rgb
 from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties, findfont
 
@@ -289,3 +292,77 @@ def test_lilaq_font_is_the_10_pt_cut():
     except ValueError:
         pytest.skip(f"{family} is not installed")
     assert Path(path).name == "NewCM10-Regular.otf"
+
+
+@pytest.mark.parametrize(
+    ("theme", "outline"), [("pgl", "#4c4c4c"), ("pgl-dark", "#c0c0c0")]
+)
+def test_pgl_themes_outline_filled_shapes(theme, outline):
+    params = pk.rc_params(theme)
+    assert params["patch.edgecolor"] == params["scatter.edgecolors"] == outline
+    assert params["patch.force_edgecolor"] is True
+    assert pk.PALETTES[theme].outline == outline
+    with pk.context(theme):
+        fig, ax = plt.subplots()
+        (bar,) = ax.bar([0], [1], color="#f5d547")
+        scatter = ax.scatter([0], [0])
+        assert mpl.colors.to_hex(bar.get_edgecolor()) == outline
+        assert bar.get_linewidth() == 0.75
+        assert mpl.colors.to_hex(scatter.get_edgecolor()[0]) == outline
+    plt.close(fig)
+
+
+def test_dark_outline_has_the_light_outlines_lightness_distance_from_its_background():
+    def lightness(color):
+        rgb = np.array(to_rgb(color))
+        lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+        l, m, s = np.cbrt(
+            [
+                lin @ [0.4122214708, 0.5363325363, 0.0514459929],
+                lin @ [0.2119034982, 0.6806995451, 0.1073969566],
+                lin @ [0.0883024619, 0.2817188376, 0.6299787005],
+            ]
+        )
+        return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
+
+    light, dark = pk.PALETTES["pgl"], pk.PALETTES["pgl-dark"]
+    gap = lightness(light.background) - lightness(light.outline)
+    assert lightness(dark.outline) - lightness(dark.background) == pytest.approx(
+        gap, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("theme", ["pgl", "pgl-dark"])
+def test_outlines_can_be_turned_off(theme):
+    params = pk.rc_params(theme, outlines=False)
+    assert "patch.force_edgecolor" not in params
+    assert "scatter.edgecolors" not in params
+    assert params["patch.edgecolor"] == pk.PALETTES[theme].foreground
+    with pk.context(theme, outlines=False):
+        fig, ax = plt.subplots()
+        (bar,) = ax.bar([0], [1], color="#f5d547")
+        assert bar.get_edgecolor()[3] == 0
+    plt.close(fig)
+
+
+def test_outlines_default_on_and_leave_other_themes_alone():
+    for theme in pk.THEMES:
+        on, off = pk.rc_params(theme), pk.rc_params(theme, outlines=False)
+        if pk.PALETTES[pk.THEMES[theme][1]].outline is None:
+            assert on == off
+        else:
+            assert on != off
+
+
+def test_a_palette_with_an_outline_outlines_any_look():
+    assert pk.rc_params("zed", palette="pgl")["patch.force_edgecolor"] is True
+    assert "patch.force_edgecolor" not in pk.rc_params(
+        "zed", palette="pgl", outlines=False
+    )
+
+
+def test_use_restores_outlines_after_a_theme_without_them():
+    pk.use("pgl")
+    assert mpl.rcParams["patch.force_edgecolor"] is True
+    pk.use("plain")
+    assert mpl.rcParams["patch.force_edgecolor"] is False

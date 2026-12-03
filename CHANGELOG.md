@@ -15,6 +15,12 @@ and each theme's look.
 
 ### Added
 
+- `outlines=True` on `use`, `context`, `rc_params` and `poikilos.plotly.template`. A
+  palette can name an `outline` color, which becomes the edge of bars, histograms,
+  areas and scatter markers. `outlines=False` leaves them without an edge. `pgl` outlines
+  at 0.75 pt in `#4c4c4c`, and `pgl-dark` in `#c0c0c0`, the same lightness distance from
+  its background. Pale fills such as yellow at 0.7 opacity (1.30:1 on white) otherwise
+  fade into the page. Other themes are unchanged.
 - Colormaps `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`, `pgl-red`,
   `pgl-green`, `pgl-purple` and `pgl-orange` fade one cycle color in from
   transparent, reach it 60% of the way up and deepen it to a dark shade of the

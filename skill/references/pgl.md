@@ -14,6 +14,14 @@ seaborn's `whitegrid` style with a bottom and a left axis line.
 - A dashed `#cccccc` grid on both axes, below the data, at matplotlib's default
   0.8 pt.
 - Text and tick labels in seaborn's `#262626`, and the eight-color cycle below.
+- A 0.75 pt outline around filled shapes: bars, histograms, areas and scatter
+  markers. It is `#4c4c4c` on `pgl` and `#c0c0c0` on `pgl-dark`, which sits the same
+  lightness distance from `#1e1b18` as `#4c4c4c` does from white. The pale cycle
+  colors need it: yellow at the histogram's 0.7 opacity is 1.30:1 against white. The
+  outline is 8.6:1 against white (9.4:1 for `#c0c0c0` against `#1e1b18`), and against the
+  cycle colors `#4c4c4c` runs from 2.0:1 (purple) to 5.9:1 (yellow). Boxplot boxes
+  already take the text color. `pk.use("pgl", outlines=False)` turns it off, and so do
+  `context` and `rc_params`.
 - Legends without a frame.
 
 The frame color is black. The axis lines, `zero_line`, colorbar outlines and
@@ -62,6 +70,11 @@ annotations, `dark_gray` (2.30:1) recedes into context, and `near_white`
 `pk.use("pgl", palette="pgl-dark")`.
 
 ## Recipes
+
+- **Outlines off.** `pk.use("pgl", outlines=False)`, or `pk.context("pgl", outlines=False)`
+  for one figure. A single plot opts out with its own `edgecolor`, such as
+  `ax.bar(x, h, edgecolor="none")`. Without them, light fills such as yellow and cyan fade
+  into a white page.
 
 ```python
 ax.xaxis.grid(False)  # categorical x; seaborn's categorical plots already do this
