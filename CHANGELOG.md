@@ -43,7 +43,9 @@ and each theme's look.
   the tick nearest the data's edge when that is within 15% of the spacing
   between ticks, and otherwise the first tick beyond it. A line or a point that
   falls exactly on zero at the end of an axis keeps its tick at zero and the
-  limit stands out 15% of a tick spacing past it. A filled shape that rests on
+  limit stands out 15% of a tick spacing past it. Markers are drawn whole: the end
+  ticks stand clear of every scatter point and line marker, by its radius plus 5%
+  of a tick spacing, in both directions. A filled shape that rests on
   zero (a bar, a histogram, an area, an image, a `pcolormesh`, a `contourf`) sits on
   the axis line, with the limit at
   zero. A categorical axis gets no axis line and no tick marks, only its labels,

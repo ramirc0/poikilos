@@ -196,8 +196,11 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   nearest the data's edge when that is within 15% of the spacing between ticks,
   and otherwise the first tick beyond the edge. A line or a point that falls exactly
   on zero at the end of an axis keeps its tick at zero, and the limit stands out
-  15% of a tick spacing past it. A filled shape that rests on zero, such as a bar, a
-  histogram, an area or an image (`imshow`, `pcolormesh`, `contourf`), sits on the axis line: the baseline is at zero, the limit is
+  15% of a tick spacing past it. Markers have a size, so the end ticks stand clear of
+  every rendered scatter point or line marker: its edge, not its center, is at least 5%
+  of a tick spacing from the end of the axis, in both directions. A filled shape that
+  rests on zero, such as a bar, a histogram, an area or an image (`imshow`,
+  `pcolormesh`, `contourf`), sits on the axis line: the baseline is at zero, the limit is
   zero. A categorical axis
   (`categorical_x`, `categorical_y`, both for a heatmap) gets no axis line and no tick
   marks, only its labels, 6 pt from the axes, and its limits are left alone. The value

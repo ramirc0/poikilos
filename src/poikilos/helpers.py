@@ -5,7 +5,7 @@ from pathlib import Path
 import matplotlib as mpl
 import numpy as np
 from matplotlib import cbook
-from matplotlib.collections import PolyCollection, QuadMesh
+from matplotlib.collections import PathCollection, PolyCollection, QuadMesh
 from matplotlib.colors import to_hex, to_rgba
 from matplotlib.contour import ContourSet
 from matplotlib.font_manager import FontProperties
@@ -114,6 +114,9 @@ def _unclip(ax):
 # How close an end tick may be to the data's edge before no tick past it is needed, and how
 # far a zero baseline's limit stands out, as a fraction of the spacing between ticks.
 _NEAR = 0.15
+# The least space between a point's rendered edge and the end of its axis, as a fraction of
+# the spacing between ticks.
+_CLEAR = 0.05
 # Distance in points from a categorical axis to its labels once the line and ticks are gone.
 _CATEGORY_PAD = 6
 
@@ -168,6 +171,33 @@ def _filled_interval(ax, name):
     return min(lo for lo, _ in finite), max(hi for _, hi in finite)
 
 
+def _point_extents(ax, name):
+    """Each point artist's extent along ``name`` and its rendered radius in points."""
+    index = 0 if name == "x" else 1
+    out = []
+    for line in ax.lines:
+        if line.get_marker() in (None, "None", "", " ") or line.get_markersize() <= 0:
+            continue
+        values = np.asarray(line.get_xydata(), float)[:, index]
+        values = values[np.isfinite(values)]
+        if values.size:
+            radius = (line.get_markersize() + line.get_markeredgewidth()) / 2
+            out.append((values.min(), values.max(), radius))
+    for collection in ax.collections:
+        if not isinstance(collection, PathCollection):
+            continue
+        offsets = np.ma.filled(np.ma.asarray(collection.get_offsets(), float), np.nan)
+        values = offsets[:, index] if offsets.size else np.array([])
+        values = values[np.isfinite(values)]
+        if values.size:
+            sizes = np.asarray(collection.get_sizes(), float)
+            area = sizes.max() if sizes.size else mpl.rcParams["lines.markersize"] ** 2
+            widths = np.asarray(collection.get_linewidths(), float)
+            radius = np.sqrt(area) / 2 + (widths.max() if widths.size else 0) / 2
+            out.append((values.min(), values.max(), radius))
+    return out
+
+
 def _fit_axis(ax, name, categorical, zero_room=True, line=False):
     """Fit one axis's limits, ticks and line to the data. See :func:`trim_spines`."""
     axis = ax.xaxis if name == "x" else ax.yaxis
@@ -215,6 +245,45 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
         beyond = ticks[(s_ticks > edge + slack) if upper else (s_ticks < edge - slack)]
         return (beyond.min() if upper else beyond.max()) if beyond.size else None
 
+    # Points have a size: the ends must stand clear of every rendered marker.
+    length = (ax.bbox.width if name == "x" else ax.bbox.height) * 72 / ax.figure.dpi
+    points = [
+        (*np.ravel(transform.transform([lo, hi])), radius)
+        for lo, hi, radius in _point_extents(ax, name)
+    ]
+
+    def settle(ticks, s_ticks, step):
+        """The end ticks for the data and its markers, or None if the ticks run out."""
+        slack = 1e-9 * max(np.ptp(s_ticks), 1e-300)
+        first = pick(ticks, s_ticks, step, s_low, False)
+        last = pick(ticks, s_ticks, step, s_high, True)
+        if first is None or last is None:
+            return None, None
+        if first >= last:
+            # Both ends reached the same tick: take the ticks strictly beyond instead.
+            first = ticks[s_ticks < s_low - slack].max(initial=ticks.min())
+            last = ticks[s_ticks > s_high + slack].min(initial=ticks.max())
+        for _ in range(len(ticks)):
+            s_first, s_last = np.ravel(transform.transform([first, last]))
+            size = s_last - s_first
+            for p_low, p_high, radius in points:
+                clear = radius / length * size + _CLEAR * step
+                if s_first > p_low - clear + slack:
+                    below = ticks[s_ticks < s_first - slack]
+                    if not below.size:
+                        return None, None
+                    first = below.max()
+                    break
+                if s_last < p_high + clear - slack:
+                    above = ticks[s_ticks > s_last + slack]
+                    if not above.size:
+                        return None, None
+                    last = above.min()
+                    break
+            else:
+                break
+        return first, last
+
     # A single value has no extent to widen by, so widen by its own size, or a decade.
     widen = 0.5 * span or 0.5 * max(abs(s_low), 1.0)
     # The locator spaces its ticks for the view it is asked about, and a wider view gets
@@ -236,21 +305,13 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
             break
         s_ticks = np.ravel(transform.transform(ticks))
         step = np.median(np.diff(s_ticks)) if s_ticks.size > 1 else 1.0
-        first, last = (
-            pick(ticks, s_ticks, step, s_low, False),
-            pick(ticks, s_ticks, step, s_high, True),
-        )
+        first, last = settle(ticks, s_ticks, step)
         if first is not None and last is not None:
             break
         pad = max(2 * pad, widen)
     set_lim(*view[::-1] if inverted else view, auto=None)
     if first is None or last is None:
         return
-    if first >= last:
-        # Both ends reached the same tick: take the ticks strictly beyond instead.
-        slack = 1e-9 * max(np.ptp(s_ticks), 1e-300)
-        first = ticks[s_ticks < s_low - slack].max(initial=ticks.min())
-        last = ticks[s_ticks > s_high + slack].min(initial=ticks.max())
     # The limits hold all the data, so data past an end tick by up to 15% of a tick spacing is drawn, not cut.
     limits = [min(first, low), max(last, high)]
     if zero_room and axis.get_scale() == "linear":
@@ -326,6 +387,12 @@ def trim_spines(
     zero at the end of an axis keeps its tick at zero and stands the limit out 15% of a
     tick spacing past it. A filled shape that rests on zero, such as a bar, a histogram
     an area or an image (``imshow``, ``pcolormesh``, ``contourf``), sits on the axis line instead: its baseline is at zero, the limit is zero.
+
+    **Points are drawn whole.** A marker has a size, so the end ticks stand clear of every
+    rendered marker, scatter point or line marker: its edge, not its center, is at least 5%
+    of a tick spacing from the end of the axis, in both directions. A point on zero, or on
+    a tick, therefore pushes the axis out to the next tick. Lines without markers keep the
+    15% rule above.
 
     **A categorical axis has no line.** With ``categorical_x=True`` the bottom axis loses
     its line and its tick marks and keeps its labels, 6 pt from the axes; the left axis

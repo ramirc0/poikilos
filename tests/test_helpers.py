@@ -1256,3 +1256,67 @@ def test_trim_spines_gives_a_twin_axes_a_line_and_tick_marks_on_the_right():
         # The first axes keeps its own line on the left.
         assert ax.spines["left"].get_visible()
     plt.close(fig)
+
+
+def _marker_gaps(ax, xs, ys, radius_pt):
+    """Pixels between a marker's rendered edge and each side of the axes, and the pixels
+    between ticks on each axis."""
+    ax.figure.canvas.draw()
+    box = ax.get_window_extent()
+    px = ax.transData.transform(np.column_stack([xs, ys]))
+    r = radius_pt * ax.figure.dpi / 72
+    gaps = {
+        "left": px[:, 0].min() - r - box.x0,
+        "right": box.x1 - (px[:, 0].max() + r),
+        "bottom": px[:, 1].min() - r - box.y0,
+        "top": box.y1 - (px[:, 1].max() + r),
+    }
+    xt, yt = ax.get_xticks()[:2], ax.get_yticks()[:2]
+    steps = {
+        "x": abs(np.diff(ax.transData.transform(np.column_stack([xt, [0, 0]]))[:, 0]))[
+            0
+        ],
+        "y": abs(np.diff(ax.transData.transform(np.column_stack([[0, 0], yt]))[:, 1]))[
+            0
+        ],
+    }
+    return gaps, steps
+
+
+def test_trim_spines_keeps_scatter_points_whole_inside_the_axes_with_room():
+    xs, ys = [0.02, 0.5, 0.9], [0.0097, 0.5, 0.85]  # one point nearly on y = 0
+    with pk.context("pgl"):
+        fig, ax = _pgl_axes()
+        ax.scatter(xs, ys, s=36)
+        trim_spines(ax)
+        gaps, steps = _marker_gaps(ax, xs, ys, 3)
+        # At least 5% of a tick spacing between the marker's edge and the end of each axis.
+        assert gaps["left"] >= 0.05 * steps["x"] and gaps["right"] >= 0.05 * steps["x"]
+        assert gaps["bottom"] >= 0.05 * steps["y"] and gaps["top"] >= 0.05 * steps["y"]
+        # The point near zero pushed the axis past it, onto a tick below.
+        assert min(ax.get_ylim()) < 0
+    plt.close(fig)
+
+
+def test_trim_spines_keeps_line_markers_and_big_markers_inside():
+    with pk.context("pgl"):
+        fig, (on_ticks, big) = plt.subplots(1, 2, figsize=(8, 3))
+        xs = np.linspace(0, 10, 11)
+        on_ticks.plot(xs, xs * 0.9, "o-", markersize=8)
+        big.scatter([0, 1, 2], [0, 1, 0], s=400)
+        trim_spines(on_ticks)
+        trim_spines(big)
+        for ax, x, y, radius in (
+            (on_ticks, xs, xs * 0.9, 4.5),
+            (big, [0, 1, 2], [0, 1, 0], 10),
+        ):
+            gaps, steps = _marker_gaps(ax, x, y, radius)
+            assert min(gaps.values()) >= 0.05 * min(steps.values())
+    plt.close(fig)
+
+
+def test_trim_spines_gives_lines_without_markers_the_usual_fit():
+    # No marker has a size, so the 15% rule of the end ticks alone applies.
+    (_, high), _, (x_bounds, _) = _limits_after(lambda ax: ax.plot([3, 10.0], [0, 1]))
+    assert x_bounds[1] == 10
+    assert high == 10
