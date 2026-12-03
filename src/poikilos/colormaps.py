@@ -56,7 +56,9 @@ def _from_oklch(lightness, chroma, hue):
         )
         if (lin.min() >= -1e-6 and lin.max() <= 1 + 1e-6) or chroma <= 0:
             lin = np.clip(lin, 0, 1)
-            return np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * lin ** (1 / 2.4) - 0.055)
+            return np.where(
+                lin <= 0.0031308, 12.92 * lin, 1.055 * lin ** (1 / 2.4) - 0.055
+            )
         chroma -= 0.002
 
 
@@ -64,14 +66,22 @@ def _ramp(color, name, dark):
     """Opacity 0 to 1 to the color, then on to a deeper shade (or a paler tint if dark)."""
     base = np.array(to_rgb(color))
     lightness, chroma, hue = _to_oklch(base)
-    end = _from_oklch(_TINT_L, chroma * _TINT_CHROMA, hue) if dark else _from_oklch(_DEEP_L, chroma, hue)
+    end = (
+        _from_oklch(_TINT_L, chroma * _TINT_CHROMA, hue)
+        if dark
+        else _from_oklch(_DEEP_L, chroma, hue)
+    )
     t = np.linspace(0, 1, _N)
     rise = np.clip(t / _BASE_AT, 0, 1)
     # Past the color, blend toward the far end in OKLCH lightness so the hue holds.
     far = np.clip((t - _BASE_AT) / (1 - _BASE_AT), 0, 1)
     end_l, end_c, _ = _to_oklch(end)
     colors = [
-        base if f == 0 else _from_oklch(lightness + f * (end_l - lightness), chroma + f * (end_c - chroma), hue)
+        base
+        if f == 0
+        else _from_oklch(
+            lightness + f * (end_l - lightness), chroma + f * (end_c - chroma), hue
+        )
         for f in far
     ]
     rgba = np.column_stack([np.array(colors), rise])

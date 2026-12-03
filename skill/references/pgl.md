@@ -60,7 +60,7 @@ annotations, `dark_gray` (2.30:1) recedes into context, and `near_white`
 ```python
 ax.xaxis.grid(False)  # categorical x; seaborn's categorical plots already do this
 pk.zero_line(ax)  # values change sign; axis="x" for x = 0
-pk.trim_spines(ax, categorical_x=True)  # last call; categorical axes keep a full-width line
+pk.trim_spines(ax, categorical_x=True)  # call last
 ```
 
 - **Categorical axes.** Bar charts and boxplots keep only the grid on the

@@ -798,9 +798,13 @@ def test_colorbar_is_as_tall_as_the_image_and_has_no_outline():
     # The default colorbar is taller than a fixed-aspect image.
     other = plt.figure(figsize=(5, 4))
     other_ax = other.subplots()
-    other_cbar = other.colorbar(other_ax.imshow(np.arange(48).reshape(6, 8)), ax=other_ax)
+    other_cbar = other.colorbar(
+        other_ax.imshow(np.arange(48).reshape(6, 8)), ax=other_ax
+    )
     other.canvas.draw()
-    assert other_cbar.ax.get_window_extent().height > other_ax.get_window_extent().height
+    assert (
+        other_cbar.ax.get_window_extent().height > other_ax.get_window_extent().height
+    )
     plt.close(fig)
     plt.close(other)
 

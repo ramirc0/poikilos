@@ -29,7 +29,9 @@ def _css(rgba):
     red, green, blue, alpha = rgba
     if alpha == 1:
         return to_hex(rgba)
-    return f"rgba({round(255 * red)}, {round(255 * green)}, {round(255 * blue)}, {alpha})"
+    return (
+        f"rgba({round(255 * red)}, {round(255 * green)}, {round(255 * blue)}, {alpha})"
+    )
 
 
 def template(theme="zed", *, palette=None):
