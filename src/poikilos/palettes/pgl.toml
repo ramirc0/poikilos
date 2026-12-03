@@ -24,4 +24,5 @@ grid = "#cccccc"
 legend_edge = "#cccccc"
 median = "orange"
 mean = "green"
+cmap = "pgl-blue"
 cycle = ["blue", "yellow", "pink", "cyan", "red", "green", "purple", "orange"]

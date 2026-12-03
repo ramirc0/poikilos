@@ -1,19 +1,30 @@
-# The Programmable Genomics Laboratory look: seaborn's whitegrid without spines,
-# dashed grid lines in place of ticks. Do not pair with despine().
+# The Programmable Genomics Laboratory look: seaborn's whitegrid with a bottom and a left axis
+# line and outward ticks on the side of the tick labels, over a dashed grid. Call
+# trim_spines(ax) to end each continuous axis line on its end ticks.
+# Do not pair with despine(), which offsets the spines and refits the limits.
 
 font.family: sans-serif
 font.sans-serif: Overpass, Arial, Arimo, DejaVu Sans
 
-axes.spines.left: False
-axes.spines.bottom: False
+axes.spines.left: True
+axes.spines.bottom: True
 axes.spines.top: False
 axes.spines.right: False
+axes.linewidth: 1
 axes.grid: True
 axes.axisbelow: True
 
 grid.linestyle: --
 
-xtick.bottom: False
-ytick.left: False
+xtick.bottom: True
+ytick.left: True
+xtick.top: False
+ytick.right: False
+xtick.direction: out
+ytick.direction: out
+xtick.major.size: 4
+ytick.major.size: 4
+xtick.major.width: 1
+ytick.major.width: 1
 
 legend.frameon: False

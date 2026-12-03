@@ -1,14 +1,14 @@
 ---
 name: poikilos
-description: Style matplotlib and seaborn figures with the poikilos package (themes plain, plain-dark, rose-pine, rose-pine-moon, rose-pine-dawn, lilaq, lilaq-moon, pgl, pgl-dark, zed) and its helpers despine, fit_legend, label_points, save_figure and zero_line. Use whenever you create, edit, review or migrate any matplotlib or seaborn figure or plotting code, including spines, ticks, fonts, colors, DPI, legends, labelled scatter plots and figure export, even if the user never names poikilos. Also use when a project imports matplotlib_rosepine or a copied style.py with apply_style(), and when styling plotly figures, which take poikilos.plotly.template(theme).
+description: Style matplotlib and seaborn figures with the poikilos package (themes plain, plain-dark, rose-pine, rose-pine-moon, rose-pine-dawn, lilaq, lilaq-moon, pgl, pgl-dark, zed) and its helpers despine, fit_legend, label_points, save_figure, trim_spines, colorbar and zero_line. Use whenever you create, edit, review or migrate any matplotlib or seaborn figure or plotting code, including spines, ticks, fonts, colors, DPI, legends, labelled scatter plots and figure export, even if the user never names poikilos. Also use when a project imports matplotlib_rosepine or a copied style.py with apply_style(), and when styling plotly figures, which take poikilos.plotly.template(theme).
 ---
 
 # poikilos
 
 Every figure uses a poikilos theme. A theme is a look (fonts, spines, ticks,
-sizes) plus a palette (colors). The package also has five helpers that
-finish a figure: `despine`, `fit_legend`, `label_points`, `save_figure` and
-`zero_line`.
+sizes) plus a palette (colors). The package also has seven helpers that
+finish a figure: `colorbar`, `despine`, `fit_legend`, `label_points`,
+`save_figure`, `trim_spines` and `zero_line`.
 
 ```bash
 uv add "poikilos[labels] @ git+https://github.com/ramirc0/poikilos"
@@ -52,8 +52,14 @@ later and matplotlib 3.11 or later.
    legends, suptitle), then call `label_points` once per panel.
 7. **lilaq look: apply the tick and dot recipes** from
    [references/lilaq.md](references/lilaq.md).
-8. **pgl look: never call `despine`.** It brings the spines back. Apply the
-   categorical-axis and zero-line recipes from
+8. **pgl look: never call `despine`; call `pk.trim_spines(ax)` last on every
+   axes.** `despine` offsets the spines and refits the limits. Pass
+   `categorical_x=True` for a categorical axis, which keeps its full-width
+   line. Hide both spines on heatmaps, and color them with the `pgl-*`
+   colormaps: consecutive maps (blue, yellow, pink, ...) for positive data (the
+   `-dark` twins on `pgl-dark`), `pgl-diverging` for data centered on zero, and
+   `pk.colorbar(image, ax)` for the colorbar. Apply the categorical-axis,
+   heatmap and zero-line recipes from
    [references/pgl.md](references/pgl.md).
 9. **zed look: call `pk.despine(ax, offset=7.5)` on every axes**, and pass
    scatter colors with `c=` and `linewidths=0.25`. Apply the tick, label and
@@ -69,7 +75,7 @@ later and matplotlib 3.11 or later.
 | `rose-pine`, `rose-pine-moon` | plain | Rosé Pine, dark |
 | `lilaq` | lilaq | figures next to Typst documents that use lilaq |
 | `lilaq-moon` | lilaq | lilaq's dark moon theme |
-| `pgl` | pgl | Programmable Genomics Laboratory papers; no spines, dashed grid |
+| `pgl` | pgl | Programmable Genomics Laboratory papers; trimmed axis lines, outward ticks, dashed grid |
 | `pgl-dark` | pgl | the same cycle on warm black `#1e1b18`, for slides and notebooks |
 | `zed` | zed | default; Illustrator artwork at 1:1; Helvetica Neue, inward ticks, CMYK swatches |
 
@@ -91,6 +97,8 @@ pk.despine(ax, categorical_x=False, categorical_y=False, offset=10)
 pk.fit_legend(fig)                           # grow fig so outside legends keep the axes size
 pk.label_points(ax, points, labels, offsets=None, leader=True, **text_kwargs)
 pk.save_figure(fig, path, formats=("svg", "png"), **savefig_kwargs)  # -> paths, in order
+pk.trim_spines(ax, categorical_x=False, categorical_y=False)  # pgl: end each axis line on its end ticks
+pk.colorbar(mappable, ax=None, width=0.045, pad=0.04)  # no outline, as tall as the heatmap
 pk.zero_line(ax, axis="y", **line_kwargs)    # bold y = 0 line; "x" or "both"
 ```
 

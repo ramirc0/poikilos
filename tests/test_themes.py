@@ -20,12 +20,14 @@ def test_public_api():
     assert sorted(pk.__all__) == [
         "PALETTES",
         "THEMES",
+        "colorbar",
         "context",
         "despine",
         "fit_legend",
         "label_points",
         "rc_params",
         "save_figure",
+        "trim_spines",
         "use",
         "zero_line",
     ]
@@ -140,14 +142,14 @@ def test_pgl_look_keeps_skill_rules():
     rc = mpl.rcParams
     assert rc["font.family"] == ["sans-serif"]
     assert rc["font.sans-serif"] == ["Overpass", "Arial", "Arimo", "DejaVu Sans"]
-    assert not any(
-        rc[f"axes.spines.{side}"] for side in ("left", "bottom", "top", "right")
-    )
-    assert not any(
-        rc[key] for key in ("xtick.bottom", "xtick.top", "ytick.left", "ytick.right")
-    )
+    assert rc["axes.spines.left"] and rc["axes.spines.bottom"]
+    assert not (rc["axes.spines.top"] or rc["axes.spines.right"])
+    assert rc["xtick.bottom"] and rc["ytick.left"]
+    assert not (rc["xtick.top"] or rc["ytick.right"])
+    assert rc["xtick.direction"] == rc["ytick.direction"] == "out"
     assert rc["axes.grid"] and rc["axes.axisbelow"] is True
     assert rc["grid.linestyle"] == "--"
+    assert rc["grid.linewidth"] == mpl.rcParamsDefault["grid.linewidth"]
     assert not rc["legend.frameon"]
 
 

@@ -80,6 +80,10 @@ class Palette:
     scatter_edge : str or None
         Edge of scatter markers. ``None`` keeps matplotlib's default, the
         marker's face color.
+    cmap : str or None
+        Name of the default colormap, ``image.cmap``. ``None`` keeps matplotlib's
+        default. The name must be registered with matplotlib when the theme is
+        used, as :mod:`poikilos.colormaps` does for the pgl maps.
     """
 
     background: str
@@ -93,6 +97,7 @@ class Palette:
     cycle: tuple[str, ...]
     colors: Mapping[str, str]
     scatter_edge: str | None = None
+    cmap: str | None = None
 
 
 def _load_palette(path):
@@ -104,7 +109,12 @@ def _load_palette(path):
 
     roles = data["roles"]
     return Palette(
-        **{role: resolve(value) for role, value in roles.items() if role != "cycle"},
+        **{
+            role: resolve(value)
+            for role, value in roles.items()
+            if role not in ("cycle", "cmap")
+        },
+        cmap=roles.get("cmap"),
         cycle=tuple(map(resolve, roles["cycle"])),
         colors=MappingProxyType(colors),
     )
@@ -167,6 +177,8 @@ def rc_params(theme="zed", palette=None):
     for role, keys in _ROLES.items():
         if (color := getattr(colors, role)) is not None:
             params.update(dict.fromkeys(keys, color))
+    if colors.cmap is not None:
+        params["image.cmap"] = colors.cmap
     params["axes.prop_cycle"] = cycler(color=colors.cycle)
     return params
 
