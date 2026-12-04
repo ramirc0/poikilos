@@ -88,7 +88,7 @@ class Palette:
     cmap : str or None
         Name of the default colormap, ``image.cmap``. ``None`` keeps matplotlib's
         default. The name must be registered with matplotlib when the theme is
-        used, as :mod:`poikilos.colormaps` does for the pgl maps.
+        used, as :mod:`poikilos.colormaps` does for the chalk maps.
     """
 
     background: str
@@ -142,8 +142,8 @@ THEMES = MappingProxyType(
         "rose-pine-dawn": ("plain", "rose-pine-dawn"),
         "lilaq": ("lilaq", "lilaq"),
         "lilaq-moon": ("lilaq", "lilaq-moon"),
-        "pgl": ("pgl", "pgl"),
-        "pgl-dark": ("pgl", "pgl-dark"),
+        "chalk": ("chalk", "chalk"),
+        "chalk-dark": ("chalk", "chalk-dark"),
         "zed": ("zed", "zed"),
     }
 )
@@ -214,7 +214,7 @@ def use(theme="zed", *, palette=None, rc=None, outlines=True):
     rc : dict, optional
         rcParams applied on top of the theme.
     outlines : bool, default True
-        Draw the palette's outline on filled shapes, if it has one (``pgl``, ``pgl-dark``).
+        Draw the palette's outline on filled shapes, if it has one (``chalk``, ``chalk-dark``).
         ``False`` leaves bars, histograms and the like without an edge.
 
     Raises
@@ -247,7 +247,7 @@ def context(theme="zed", *, palette=None, rc=None, outlines=True):
     rc : dict, optional
         rcParams applied on top of the theme.
     outlines : bool, default True
-        Draw the palette's outline on filled shapes, if it has one (``pgl``, ``pgl-dark``).
+        Draw the palette's outline on filled shapes, if it has one (``chalk``, ``chalk-dark``).
         ``False`` leaves bars, histograms and the like without an edge.
 
     Yields

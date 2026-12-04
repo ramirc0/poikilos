@@ -11,6 +11,16 @@ and each theme's look.
   image baselines and a line here.
 - A bug fix that leaves the API and the looks alone is a patch release.
 
+## 2.0.0 (unreleased)
+
+### Breaking
+
+- Themes `pgl` and `pgl-dark` are now `chalk` and `chalk-dark`. The look, the
+  palettes and the colormaps take the new name too: look `chalk`, palettes
+  `chalk` and `chalk-dark`, and colormaps `chalk-blue`, `chalk-blue-dark`,
+  `chalk-diverging` and the rest in place of `pgl-*`. The old names are gone.
+  Nothing about the drawing changes.
+
 ## 1.4.0 (2026-12-03)
 
 ### Added

@@ -1,6 +1,6 @@
-# seaborn's whitegrid greys with the lab's eight-color cycle, light enough to read as pastel and
+# seaborn's whitegrid greys with an eight-color cycle, light enough to read as pastel and
 # spaced so the cycle still separates under deuteranopia and protanopia. The frame is black,
-# like the lab's zero lines. light_gray, dark_gray and near_black extend the cycle for context,
+# like the zero lines. light_gray, dark_gray and near_black extend the cycle for context,
 # baselines and text; they are named colors and are not part of the cycle.
 [colors]
 blue = "#3891e9"
@@ -24,6 +24,6 @@ grid = "#cccccc"
 legend_edge = "#cccccc"
 median = "blue"
 mean = "pink"
-cmap = "pgl-blue"
+cmap = "chalk-blue"
 outline = "#4c4c4c"
 cycle = ["blue", "yellow", "pink", "cyan", "red", "green", "purple", "orange"]

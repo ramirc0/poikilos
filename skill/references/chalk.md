@@ -1,12 +1,11 @@
-# The pgl look
+# The chalk look
 
-Used by `pgl`. It follows the figures of the Programmable Genomics Laboratory,
-the Schreiber lab, such as those in the ledidi paper. Those figures are
-seaborn's `whitegrid` style with a bottom and a left axis line.
+Used by `chalk` and `chalk-dark`. It is seaborn's `whitegrid` style with a
+bottom and a left axis line.
 
 ## What the look sets
 
-- Overpass at matplotlib's default sizes. The papers use Arial, the next font
+- Overpass at matplotlib's default sizes. Arial is the next font
   in the chain. Arimo follows it with Arial's metrics.
 - A bottom and a left axis line, 1 pt, and no top or right line. Ticks point
   outward only, 4 pt long and 1 pt wide, so they sit on the same side of the
@@ -17,12 +16,12 @@ seaborn's `whitegrid` style with a bottom and a left axis line.
 - A 0.75 pt outline around bars, histograms and scatter markers. Span highlights and
   filled bands (`axvspan`, `fill_between`, `stackplot`) get none: `trim_spines` takes the
   default outline off them. Pass `histtype="stepfilled"` to `ax.hist` so the outline follows the
-  distribution's silhouette; the default `"bar"` outlines every bin. It is `#4c4c4c` on `pgl` and `#c0c0c0` on `pgl-dark`, which sits the same
+  distribution's silhouette; the default `"bar"` outlines every bin. It is `#4c4c4c` on `chalk` and `#c0c0c0` on `chalk-dark`, which sits the same
   lightness distance from `#1e1b18` as `#4c4c4c` does from white. The pale cycle
   colors need it: yellow at the histogram's 0.7 opacity is 1.30:1 against white. The
   outline is 8.6:1 against white (9.4:1 for `#c0c0c0` against `#1e1b18`), and against the
   cycle colors `#4c4c4c` runs from 2.0:1 (purple) to 5.9:1 (yellow). Boxplot boxes
-  already take the text color. `pk.use("pgl", outlines=False)` turns it off, and so do
+  already take the text color. `pk.use("chalk", outlines=False)` turns it off, and so do
   `context` and `rc_params`.
 - Boxplot medians in the cycle's blue and means (the triangle) in its pink.
 - Legends without a frame.
@@ -65,7 +64,7 @@ filled marks a darker edge when a light color must be read alone.
 
 Three named colors extend the cycle and are not in it: `light_gray` `#a2a2a2`,
 `dark_gray` `#555555` and `near_black` `#1e1b18`. Read them with
-`pk.PALETTES["pgl"].colors["light_gray"]`. `light_gray` is for context and
+`pk.PALETTES["chalk"].colors["light_gray"]`. `light_gray` is for context and
 "other", `dark_gray` for baselines and annotations, and `near_black` for text
 that must be darker than the `#262626` default. Pick `light_gray` darker than
 the `#cccccc` grid, or data drawn in it disappears into the grid. The frame
@@ -73,18 +72,18 @@ stays pure black.
 
 ### Dark mode
 
-`pgl-dark` is the same look and cycle on warm black `#1e1b18`, with text in
+`chalk-dark` is the same look and cycle on warm black `#1e1b18`, with text in
 `#e6e3df`, a `#3c3834` grid and a white frame. The cycle keeps its hexes,
 and every color clears 3:1 there: purple is the lowest at 3.99, then red 4.62
 and blue 5.22. The extended colors keep their names and hexes, and their roles
 swap. `light_gray` (6.71:1) is the prominent gray for baselines and
 annotations, `dark_gray` (2.30:1) recedes into context, and `near_white`
-`#f5f2ee` replaces `near_black`. Write `pk.use("pgl-dark")`, or
-`pk.use("pgl", palette="pgl-dark")`.
+`#f5f2ee` replaces `near_black`. Write `pk.use("chalk-dark")`, or
+`pk.use("chalk", palette="chalk-dark")`.
 
 ## Recipes
 
-- **Outlines off.** `pk.use("pgl", outlines=False)`, or `pk.context("pgl", outlines=False)`
+- **Outlines off.** `pk.use("chalk", outlines=False)`, or `pk.context("chalk", outlines=False)`
   for one figure. A single plot opts out with its own `edgecolor`, such as
   `ax.bar(x, h, edgecolor="none")`. Without them, light fills such as yellow and cyan fade
   into a white page.
@@ -129,11 +128,11 @@ It keeps matplotlib's formatting, so `+1.50` sits next to `−0.50`. A
 
 ## Colormaps
 
-The look registers colormaps from the cycle. The theme picks the default, `pgl-blue`
-on `pgl` and `pgl-blue-dark` on `pgl-dark`.
+The look registers colormaps from the cycle. The theme picks the default, `chalk-blue`
+on `chalk` and `chalk-blue-dark` on `chalk-dark`.
 
-- **Strictly positive data:** `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`,
-  `pgl-red`, `pgl-green`, `pgl-purple`, `pgl-orange`, in cycle order. A figure
+- **Strictly positive data:** `chalk-blue`, `chalk-yellow`, `chalk-pink`, `chalk-cyan`,
+  `chalk-red`, `chalk-green`, `chalk-purple`, `chalk-orange`, in cycle order. A figure
   with several heatmaps gives them consecutive maps: the first blue, the second
   yellow, the third pink. Each map starts from a faint tint of its color, just visible
   against the background so the lowest value is not mistaken for missing data, fades
@@ -142,18 +141,18 @@ on `pgl` and `pgl-blue-dark` on `pgl-dark`.
   spends most of the map deepening, and blue spends more of it fading in.
   On white that end has 8.7:1 to 10.1:1 contrast, where the palette color alone had
   1.45:1 (yellow) to 3.28:1 (blue).
-- **On a dark background** use the `-dark` twins, `pgl-blue-dark` and so on. They
+- **On a dark background** use the `-dark` twins, `chalk-blue-dark` and so on. They
   fade in the same way but end in a pale tint of the hue instead (lightness 0.93),
   because deepening toward black would run back into the background. The end has
   13.7:1 to 14.3:1 contrast with `#1e1b18`.
-- **Data centered on zero:** `pgl-diverging` runs the cycle's blue through a
+- **Data centered on zero:** `chalk-diverging` runs the cycle's blue through a
   transparent middle to its pink. It serves both backgrounds. Center it with
   `vmin=-m, vmax=m`.
 
 ```python
-suffix = ""  # "-dark" on pgl-dark
+suffix = ""  # "-dark" on chalk-dark
 for ax, name in zip(axes, ["blue", "yellow", "pink"]):
-    image = ax.imshow(data, cmap=f"pgl-{name}{suffix}")
+    image = ax.imshow(data, cmap=f"chalk-{name}{suffix}")
     pk.colorbar(image, ax)
 ```
 
@@ -163,7 +162,7 @@ the axes, which is taller than a fixed-aspect image.
 
 ## Known differences
 
-The look leaves out two habits of some lab figures. Add them per call:
+The look leaves out two habits of some whitegrid figures. Add them per call:
 
 - White gaps between histogram bars: `ax.hist(..., edgecolor="white")`. The look outlines
   histograms instead (`histtype="stepfilled"` for the silhouette), so this replaces the

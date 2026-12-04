@@ -1,18 +1,18 @@
-"""Colormaps built from the pgl palette, registered with matplotlib on import.
+"""Colormaps built from the chalk palette, registered with matplotlib on import.
 
-``pgl-blue``, ``pgl-yellow``, ``pgl-pink``, ``pgl-cyan``, ``pgl-red``, ``pgl-green``,
-``pgl-purple`` and ``pgl-orange`` suit strictly positive data on a light background.
+``chalk-blue``, ``chalk-yellow``, ``chalk-pink``, ``chalk-cyan``, ``chalk-red``, ``chalk-green``,
+``chalk-purple`` and ``chalk-orange`` suit strictly positive data on a light background.
 Each starts from a faint tint of one cycle color, just visible against the background so
 that the lowest value is not mistaken for missing data, fades the color in to full
 opacity, then deepens it to a dark shade of the same hue. The map spends its range so
 that lightness changes evenly from one end to the other: a light color such as yellow
 reaches its own color early and spends most of the map deepening, a darker one such as
-blue spends more of it fading in. Their ``-dark`` twins (``pgl-blue-dark`` and so on) do
+blue spends more of it fading in. Their ``-dark`` twins (``chalk-blue-dark`` and so on) do
 the same on a dark background but end in a light tint of the hue, because deepening
-toward black would lose the range there. The maps follow the order of the pgl cycle:
+toward black would lose the range there. The maps follow the order of the chalk cycle:
 give consecutive heatmaps consecutive maps.
 
-``pgl-diverging`` runs the cycle's blue through a transparent middle to its pink, for
+``chalk-diverging`` runs the cycle's blue through a transparent middle to its pink, for
 data centered on zero. It suits both backgrounds.
 """
 
@@ -136,15 +136,15 @@ def _diverging(low, high, name):
 
 
 def _register():
-    palette = PALETTES["pgl"]
+    palette = PALETTES["chalk"]
     names = {hex_: name for name, hex_ in palette.colors.items()}
     for hex_ in palette.cycle:
         for dark, suffix in ((False, ""), (True, "-dark")):
-            name = f"pgl-{names[hex_]}{suffix}"
+            name = f"chalk-{names[hex_]}{suffix}"
             mpl.colormaps.register(_ramp(hex_, name, dark), name=name, force=True)
     mpl.colormaps.register(
-        _diverging(palette.colors["blue"], palette.colors["pink"], "pgl-diverging"),
-        name="pgl-diverging",
+        _diverging(palette.colors["blue"], palette.colors["pink"], "chalk-diverging"),
+        name="chalk-diverging",
         force=True,
     )
 

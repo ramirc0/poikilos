@@ -382,7 +382,7 @@ def trim_spines(
 ):
     """Fit each continuous axis to its data: end ticks near it, a line to match.
 
-    For looks that draw a bottom and a left axis line, such as ``pgl``. The limits
+    For looks that draw a bottom and a left axis line, such as ``chalk``. The limits
     are the first and last tick, widened to hold all the data, the axis line runs between
     the ticks, and the tick marks get round ends. An end tick is the tick nearest the data's edge when that is within
     15% of the spacing between ticks, whichever side of the edge it is on. Otherwise it is the

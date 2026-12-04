@@ -1,6 +1,6 @@
 ---
 name: poikilos
-description: Style matplotlib and seaborn figures with the poikilos package (themes plain, plain-dark, rose-pine, rose-pine-moon, rose-pine-dawn, lilaq, lilaq-moon, pgl, pgl-dark, zed) and its helpers despine, fit_legend, label_points, save_figure, trim_spines, colorbar and zero_line. Use whenever you create, edit, review or migrate any matplotlib or seaborn figure or plotting code, including spines, ticks, fonts, colors, DPI, legends, labelled scatter plots and figure export, even if the user never names poikilos. Also use when a project imports matplotlib_rosepine or a copied style.py with apply_style(), and when styling plotly figures, which take poikilos.plotly.template(theme).
+description: Style matplotlib and seaborn figures with the poikilos package (themes plain, plain-dark, rose-pine, rose-pine-moon, rose-pine-dawn, lilaq, lilaq-moon, chalk, chalk-dark, zed) and its helpers despine, fit_legend, label_points, save_figure, trim_spines, colorbar and zero_line. Use whenever you create, edit, review or migrate any matplotlib or seaborn figure or plotting code, including spines, ticks, fonts, colors, DPI, legends, labelled scatter plots and figure export, even if the user never names poikilos. Also use when a project imports matplotlib_rosepine or a copied style.py with apply_style(), and when styling plotly figures, which take poikilos.plotly.template(theme).
 ---
 
 # poikilos
@@ -52,18 +52,18 @@ later and matplotlib 3.11 or later.
    legends, suptitle), then call `label_points` once per panel.
 7. **lilaq look: apply the tick and dot recipes** from
    [references/lilaq.md](references/lilaq.md).
-8. **pgl look: never call `despine`; call `pk.trim_spines(ax)` last on every
+8. **chalk look: never call `despine`; call `pk.trim_spines(ax)` last on every
    axes.** `despine` offsets the spines and refits the limits. `trim_spines` fits
    each continuous axis to its data (end ticks within 15% of a tick spacing of its
    edge, or one beyond; room past a zero line, but filled shapes such as bars and
    histograms sit on it; limits extend 15% of a spacing past every rendered marker) and rounds the tick ends. Pass
    `categorical_x=True` (or `categorical_y=True`) for a categorical axis, which
-   gets no line and no tick marks, only labels; heatmaps pass both. Color heatmaps with the `pgl-*`
+   gets no line and no tick marks, only labels; heatmaps pass both. Color heatmaps with the `chalk-*`
    colormaps: consecutive maps (blue, yellow, pink, ...) for positive data (the
-   `-dark` twins on `pgl-dark`), `pgl-diverging` for data centered on zero, and
+   `-dark` twins on `chalk-dark`), `chalk-diverging` for data centered on zero, and
    `pk.colorbar(image, ax)` for the colorbar. Apply the categorical-axis,
    heatmap and zero-line recipes from
-   [references/pgl.md](references/pgl.md).
+   [references/chalk.md](references/chalk.md).
 9. **zed look: call `pk.despine(ax, offset=7.5)` on every axes**, and pass
    scatter colors with `c=` and `linewidths=0.25`. Apply the tick, label and
    box plot recipes from [references/zed.md](references/zed.md).
@@ -78,8 +78,8 @@ later and matplotlib 3.11 or later.
 | `rose-pine`, `rose-pine-moon` | plain | Rosé Pine, dark |
 | `lilaq` | lilaq | figures next to Typst documents that use lilaq |
 | `lilaq-moon` | lilaq | lilaq's dark moon theme |
-| `pgl` | pgl | Programmable Genomics Laboratory papers; trimmed axis lines, outward ticks, dashed grid |
-| `pgl-dark` | pgl | the same cycle on warm black `#1e1b18`, for slides and notebooks |
+| `chalk` | chalk | pastel cycle on seaborn's whitegrid; trimmed axis lines, outward ticks, dashed grid |
+| `chalk-dark` | chalk | the same cycle on warm black `#1e1b18`, for slides and notebooks |
 | `zed` | zed | default; Illustrator artwork at 1:1; Helvetica Neue, inward ticks, CMYK swatches |
 
 `palette=` mixes them: `pk.use("lilaq", palette="rose-pine-dawn")` is the lilaq
@@ -100,7 +100,7 @@ pk.despine(ax, categorical_x=False, categorical_y=False, offset=10)
 pk.fit_legend(fig)                           # grow fig so outside legends keep the axes size
 pk.label_points(ax, points, labels, offsets=None, leader=True, **text_kwargs)
 pk.save_figure(fig, path, formats=("svg", "png"), **savefig_kwargs)  # -> paths, in order
-pk.trim_spines(ax, categorical_x=False, categorical_y=False, categorical_line=False)  # pgl: fit each axis to its data, round the ticks
+pk.trim_spines(ax, categorical_x=False, categorical_y=False, categorical_line=False)  # chalk: fit each axis to its data, round the ticks
 pk.colorbar(mappable, ax=None, width=0.045, pad=0.04)  # no outline, as tall as the heatmap
 pk.zero_line(ax, axis="y", **line_kwargs)    # bold y = 0 line; "x" or "both"
 ```
@@ -180,8 +180,8 @@ it saves.
   using the plain look.
 - [references/lilaq.md](references/lilaq.md): what the lilaq look reproduces
   and the per-axes recipes. Read it when using `lilaq` or `lilaq-moon`.
-- [references/pgl.md](references/pgl.md): what the pgl look sets, its
-  per-axes recipes and signed tick labels. Read it when using `pgl`.
+- [references/chalk.md](references/chalk.md): what the chalk look sets, its
+  per-axes recipes and signed tick labels. Read it when using `chalk`.
 - [references/zed.md](references/zed.md): what the zed look sets, its
   per-axes recipes and known differences. Read it when using `zed`.
 - [references/fonts.md](references/fonts.md): font chains, installing New

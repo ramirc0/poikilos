@@ -173,13 +173,13 @@ def render(theme):
     draw(fig, pk.PALETTES[palette].cycle, look, np.random.default_rng(0))
     fig.update_xaxes(showgrid=False, row=2, col=2)
     fig.update_yaxes(showgrid=False, row=2, col=2)
-    if look == "pgl":
+    if look == "chalk":
         # Heatmaps hide their axis lines and the colorbar's outline, as in the
         # matplotlib gallery.
         fig.update_xaxes(showline=False, row=2, col=2)
         fig.update_yaxes(showline=False, row=2, col=2)
         fig.update_traces(colorbar_outlinewidth=0, selector={"type": "heatmap"})
-    for (row, col), axes in CATEGORICAL.items() if look == "pgl" else ():
+    for (row, col), axes in CATEGORICAL.items() if look == "chalk" else ():
         if "x" in axes:
             fig.update_xaxes(showgrid=False, row=row, col=col)
         if "y" in axes:

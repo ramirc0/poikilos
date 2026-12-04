@@ -1,4 +1,4 @@
-# The pgl cycle on a warm near-black background. The cycle keeps its light-mode hexes: every
+# The chalk cycle on a warm near-black background. The cycle keeps its light-mode hexes: every
 # color clears 3:1 on the background (purple is the lowest at 3.99). The extended colors keep
 # their names and hexes too, and their roles swap: light_gray is the prominent gray here and
 # dark_gray recedes into context. near_white is the dark-mode counterpart of near_black.
@@ -24,6 +24,6 @@ grid = "#3c3834"
 legend_edge = "#3c3834"
 median = "blue"
 mean = "pink"
-cmap = "pgl-blue-dark"
+cmap = "chalk-blue-dark"
 outline = "#c0c0c0"
 cycle = ["blue", "yellow", "pink", "cyan", "red", "green", "purple", "orange"]

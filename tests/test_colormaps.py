@@ -23,11 +23,11 @@ def luminance(rgb):
 
 
 def test_one_map_and_one_dark_twin_per_cycle_color_in_cycle_order():
-    palette = pk.PALETTES["pgl"]
+    palette = pk.PALETTES["chalk"]
     assert [to_hex(c) for c in palette.cycle] == [palette.colors[n] for n in CYCLE]
     for name in CYCLE:
-        assert f"pgl-{name}" in mpl.colormaps
-        assert f"pgl-{name}-dark" in mpl.colormaps
+        assert f"chalk-{name}" in mpl.colormaps
+        assert f"chalk-{name}-dark" in mpl.colormaps
 
 
 def oklab(rgb):
@@ -56,8 +56,8 @@ def oklab(rgb):
 def test_sequential_map_starts_faint_reaches_the_color_then_deepens_it(
     name, suffix, background
 ):
-    cmap = mpl.colormaps[f"pgl-{name}{suffix}"]
-    base = mpl.colors.to_rgb(pk.PALETTES["pgl"].colors[name])
+    cmap = mpl.colormaps[f"chalk-{name}{suffix}"]
+    base = mpl.colors.to_rgb(pk.PALETTES["chalk"].colors[name])
     rgba = np.array([cmap(x) for x in GRID])
     # The lowest value is a tint of the color that stands out from the background, so it
     # is not mistaken for missing data.
@@ -78,7 +78,7 @@ def test_sequential_map_starts_faint_reaches_the_color_then_deepens_it(
 )
 @pytest.mark.parametrize("name", CYCLE)
 def test_sequential_map_spends_its_range_evenly_in_lightness(name, suffix, background):
-    cmap = mpl.colormaps[f"pgl-{name}{suffix}"]
+    cmap = mpl.colormaps[f"chalk-{name}{suffix}"]
     bg = np.array(mpl.colors.to_rgb(background))
     # Eleven samples, so the 256-entry table does not quantize the steps.
     rgba = np.array([cmap(x) for x in np.linspace(0, 1, 11)])
@@ -92,17 +92,19 @@ def test_sequential_map_spends_its_range_evenly_in_lightness(name, suffix, backg
 
 @pytest.mark.parametrize("name", CYCLE)
 def test_light_map_darkens_monotonically_on_white(name):
-    lum = luminance(over(mpl.colormaps[f"pgl-{name}"], "white"))
+    lum = luminance(over(mpl.colormaps[f"chalk-{name}"], "white"))
     assert np.all(np.diff(lum) <= 1e-9)
     # The deeper end widens the range past the palette color's own contrast with white.
-    base = luminance(np.array([mpl.colors.to_rgb(pk.PALETTES["pgl"].colors[name])]))[0]
+    base = luminance(np.array([mpl.colors.to_rgb(pk.PALETTES["chalk"].colors[name])]))[
+        0
+    ]
     assert (1.05 / (lum[-1] + 0.05)) > 1.05 / (base + 0.05)
     assert 1.05 / (lum[-1] + 0.05) > 5
 
 
 @pytest.mark.parametrize("name", CYCLE)
 def test_dark_map_brightens_monotonically_on_the_dark_background(name):
-    lum = luminance(over(mpl.colormaps[f"pgl-{name}-dark"], "#1e1b18"))
+    lum = luminance(over(mpl.colormaps[f"chalk-{name}-dark"], "#1e1b18"))
     assert np.all(np.diff(lum) >= -1e-9)
     assert (lum[-1] + 0.05) / (
         luminance(np.array([[0.118, 0.106, 0.094]]))[0] + 0.05
@@ -110,8 +112,8 @@ def test_dark_map_brightens_monotonically_on_the_dark_background(name):
 
 
 def test_diverging_map_runs_blue_through_a_transparent_middle_to_pink():
-    cmap = mpl.colormaps["pgl-diverging"]
-    colors = pk.PALETTES["pgl"].colors
+    cmap = mpl.colormaps["chalk-diverging"]
+    colors = pk.PALETTES["chalk"].colors
     assert to_hex(cmap(0.0)) == colors["blue"] and cmap(0.0)[3] == 1
     assert to_hex(cmap(1.0)) == colors["pink"] and cmap(1.0)[3] == 1
     assert cmap(0.5)[3] < 0.02
@@ -120,13 +122,13 @@ def test_diverging_map_runs_blue_through_a_transparent_middle_to_pink():
 
 
 @pytest.mark.parametrize(
-    ("theme", "cmap"), [("pgl", "pgl-blue"), ("pgl-dark", "pgl-blue-dark")]
+    ("theme", "cmap"), [("chalk", "chalk-blue"), ("chalk-dark", "chalk-blue-dark")]
 )
-def test_pgl_themes_default_to_the_blue_map_for_their_background(theme, cmap):
+def test_chalk_themes_default_to_the_blue_map_for_their_background(theme, cmap):
     assert pk.rc_params(theme)["image.cmap"] == cmap
     assert cmap in mpl.colormaps
 
 
 def test_a_palette_can_be_mixed_into_another_look_with_its_colormap():
-    assert pk.rc_params("zed", palette="pgl-dark")["image.cmap"] == "pgl-blue-dark"
+    assert pk.rc_params("zed", palette="chalk-dark")["image.cmap"] == "chalk-blue-dark"
     assert "image.cmap" not in pk.rc_params("zed")

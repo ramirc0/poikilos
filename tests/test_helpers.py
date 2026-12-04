@@ -488,7 +488,7 @@ def test_label_points_centers_labels_in_their_boxes(label, font):
 
 
 def test_label_points_boxes_labels_on_a_look_without_legend_frames():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, ax = plt.subplots(figsize=(3, 3))
         points = ax.scatter([0.2, 0.8], [0.2, 0.8])
         texts = label_points(ax, points, ["alpha", "beta"])
@@ -753,7 +753,7 @@ def test_zero_line_rejects_unknown_axis():
     plt.close(fig)
 
 
-def _pgl_axes(**kwargs):
+def _chalk_axes(**kwargs):
     fig, ax = plt.subplots(figsize=(4, 3), **kwargs)
     return fig, ax
 
@@ -765,8 +765,8 @@ def _fitted(ax, name):
 
 
 def _limits_after(plot, **kwargs):
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         plot(ax)
         trim_spines(ax, **kwargs)
         x, y = _fitted(ax, "x")[2], _fitted(ax, "y")[2]
@@ -794,7 +794,7 @@ def test_trim_spines_adds_a_tick_when_the_nearest_is_further_than_15_percent():
 
 
 def test_trim_spines_spaces_the_ticks_as_matplotlib_does():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, (plain, trimmed) = plt.subplots(1, 2, figsize=(8, 3))
         for ax in (plain, trimmed):
             ax.plot([0, 1], [12, 87])
@@ -806,8 +806,8 @@ def test_trim_spines_spaces_the_ticks_as_matplotlib_does():
 
 
 def test_trim_spines_ends_ticks_and_line_on_the_limits():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([0, 1, 2, 3], [-2.9, 3.4, 0.2, 1.0])
         trim_spines(ax)
         axis, spine, (low, high) = _fitted(ax, "y")
@@ -818,8 +818,8 @@ def test_trim_spines_ends_ticks_and_line_on_the_limits():
 
 def test_trim_spines_gives_data_that_falls_on_zero_room_past_it():
     # A line that starts at zero: the tick and the line stay at zero, the limit stands out.
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([0, 1, 2], [0, 1, 2])
         trim_spines(ax)
         for name in ("x", "y"):
@@ -832,8 +832,8 @@ def test_trim_spines_gives_data_that_falls_on_zero_room_past_it():
 
 
 def test_trim_spines_gives_a_bar_baseline_no_room_when_the_categories_have_no_line():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.bar(list("abc"), [3.2, 1.4, 4.8])
         trim_spines(ax, categorical_x=True)
         low, high = sorted(ax.get_ylim())
@@ -844,8 +844,8 @@ def test_trim_spines_gives_a_bar_baseline_no_room_when_the_categories_have_no_li
 
 
 def test_trim_spines_puts_filled_shapes_on_the_axis_line_even_with_the_category_line():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.bar(list("abc"), [3.2, 1.4, 4.8])
         trim_spines(ax, categorical_x=True, categorical_line=True)
         assert min(ax.get_ylim()) == 0
@@ -854,8 +854,8 @@ def test_trim_spines_puts_filled_shapes_on_the_axis_line_even_with_the_category_
 
 @pytest.mark.parametrize("histtype", ["bar", "stepfilled"])
 def test_trim_spines_puts_a_histogram_on_the_x_axis(histtype):
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.hist(
             np.random.default_rng(0).normal(0, 1, 300),
             np.arange(-3, 3.5, 0.5),
@@ -868,7 +868,7 @@ def test_trim_spines_puts_a_histogram_on_the_x_axis(histtype):
 
 
 def test_trim_spines_puts_negative_bars_and_horizontal_bars_on_the_axis():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, (down, side) = plt.subplots(1, 2, figsize=(7, 3))
         down.bar(list("abc"), [-3.2, -1.4, -4.8])
         side.barh(list("abc"), [3.2, 1.4, 4.8])
@@ -881,7 +881,7 @@ def test_trim_spines_puts_negative_bars_and_horizontal_bars_on_the_axis():
 
 def test_trim_spines_puts_a_shared_axis_on_zero_whichever_axes_is_trimmed_first():
     for first in (0, 1):
-        with pk.context("pgl"):
+        with pk.context("chalk"):
             fig, axes = plt.subplots(1, 2, sharey=True, figsize=(6, 3))
             axes[0].hist(np.random.default_rng(0).normal(0, 1, 300), bins=12)
             axes[1].plot([0, 1, 2], [0, 30, 60])
@@ -892,7 +892,7 @@ def test_trim_spines_puts_a_shared_axis_on_zero_whichever_axes_is_trimmed_first(
 
 
 def test_trim_spines_gives_a_line_or_an_unfilled_histogram_room_past_zero():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, (outline, line) = plt.subplots(1, 2, figsize=(7, 3))
         outline.hist(
             np.random.default_rng(0).normal(0, 1, 300),
@@ -909,8 +909,8 @@ def test_trim_spines_gives_a_line_or_an_unfilled_histogram_room_past_zero():
 
 
 def test_trim_spines_gives_data_ending_on_zero_room_past_it():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([0, 1, 2], [-3.0, -1.0, 0.0])
         trim_spines(ax)
         ticks = ax.get_yticks()
@@ -929,8 +929,8 @@ def test_trim_spines_gives_no_room_past_a_tick_that_only_nearly_holds_the_data()
 
 
 def test_trim_spines_gives_a_categorical_axis_no_line_and_no_tick_marks():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.bar(list("abcd"), [3, 1, 4, 2])
         fig.canvas.draw()
         before = ax.get_xlim()
@@ -948,7 +948,7 @@ def test_trim_spines_gives_a_categorical_axis_no_line_and_no_tick_marks():
 
 
 def test_trim_spines_does_the_same_for_a_categorical_y_axis_and_for_both():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, (bars, heat) = plt.subplots(1, 2, figsize=(6, 3))
         bars.barh(list("abc"), [3, 1, 4])
         heat.imshow(np.arange(12).reshape(3, 4))
@@ -964,8 +964,8 @@ def test_trim_spines_does_the_same_for_a_categorical_y_axis_and_for_both():
 
 
 def test_trim_spines_keeps_a_categorical_line_and_its_ticks_when_asked():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.bar(list("abcd"), [3, 1, 4, 2])
         trim_spines(ax, categorical_x=True, categorical_line=True)
         assert ax.spines["bottom"].get_visible()
@@ -975,8 +975,8 @@ def test_trim_spines_keeps_a_categorical_line_and_its_ticks_when_asked():
 
 
 def test_trim_spines_keeps_limits_set_by_hand():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([0, 1], [0, 1])
         ax.set_ylim(0.2, 0.8)
         trim_spines(ax)
@@ -987,7 +987,7 @@ def test_trim_spines_keeps_limits_set_by_hand():
 
 
 def test_trim_spines_fits_axes_that_share_limits_to_all_their_data():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, (left, right) = plt.subplots(1, 2, sharey=True, figsize=(5, 3))
         left.plot([0, 1], [0, 3])
         right.plot([0, 1], [-1, 7])
@@ -1001,8 +1001,8 @@ def test_trim_spines_fits_axes_that_share_limits_to_all_their_data():
 
 
 def test_trim_spines_on_a_log_axis_ends_on_the_decades_of_the_data():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([1, 10, 100, 1000], [1, 2, 3, 4])
         ax.set_xscale("log")
         trim_spines(ax)
@@ -1016,8 +1016,8 @@ def test_trim_spines_on_a_log_axis_starts_at_the_decade_below_a_base_at_zero():
         lambda ax: ax.bar([1, 2, 3], [5, 50, 500]),
         lambda ax: ax.hist(np.repeat([1, 2, 3], [5, 50, 500]), bins=3),
     ):
-        with pk.context("pgl"):
-            fig, ax = _pgl_axes()
+        with pk.context("chalk"):
+            fig, ax = _chalk_axes()
             plot(ax)
             ax.set_yscale("log")
             trim_spines(ax)
@@ -1029,7 +1029,7 @@ def test_trim_spines_on_a_log_axis_starts_at_the_decade_below_a_base_at_zero():
 
 
 def test_trim_spines_on_a_single_value_and_an_empty_axes():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, (one, empty) = plt.subplots(1, 2, figsize=(5, 3))
         one.scatter([1], [1])
         trim_spines(one)
@@ -1046,8 +1046,8 @@ def test_trim_spines_leaves_an_axis_without_ticks_alone():
         lambda axis: axis.set_ticks([]),
         lambda axis: axis.set_major_locator(NullLocator()),
     ):
-        with pk.context("pgl"):
-            fig, ax = _pgl_axes()
+        with pk.context("chalk"):
+            fig, ax = _chalk_axes()
             ax.plot([0, 1, 2], [1, 3, 2])
             hide(ax.xaxis)
             before = ax.get_xlim()
@@ -1061,8 +1061,8 @@ def test_trim_spines_leaves_an_axis_without_ticks_alone():
 
 
 def test_trim_spines_follows_an_inverted_axis_and_repeats_to_the_same_fit():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([0.3, 9.7], [0.3, 9.7])
         ax.invert_yaxis()
         trim_spines(ax)
@@ -1076,8 +1076,8 @@ def test_trim_spines_follows_an_inverted_axis_and_repeats_to_the_same_fit():
 
 
 def test_trim_spines_keeps_an_axis_inverted_when_its_ticks_stop_short_of_the_data():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([0, 12], [0, 12])
         ax.set_yticks([0, 5, 10])
         ax.invert_yaxis()
@@ -1090,8 +1090,8 @@ def test_trim_spines_keeps_an_axis_inverted_when_its_ticks_stop_short_of_the_dat
 
 def test_trim_spines_leaves_a_log_axis_alone_when_its_ticks_stop_short_of_the_data():
     # Widening a log view in search of a tick past the data overflows a float.
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.loglog([1e-3, 1e3], [1e-3, 1e3])
         ax.set_xticks([1e-2, 1, 1e2])
         before = ax.get_xlim()
@@ -1102,8 +1102,8 @@ def test_trim_spines_leaves_a_log_axis_alone_when_its_ticks_stop_short_of_the_da
 
 
 def test_trim_spines_on_a_date_axis():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         days = [
             dt.datetime(2026, 1, 1, tzinfo=dt.UTC) + dt.timedelta(days=i)
             for i in range(60)
@@ -1117,8 +1117,8 @@ def test_trim_spines_on_a_date_axis():
 
 
 def test_trim_spines_rounds_every_tick_mark_including_ones_drawn_later():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([0, 1], [0, 1])
         trim_spines(ax)
         ax.set_xlim(-30, 40)
@@ -1156,7 +1156,7 @@ def test_colorbar_is_as_tall_as_the_image_and_has_no_outline():
 
 
 def test_colorbar_has_no_grid_on_a_look_that_draws_one():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, ax = plt.subplots()
         cbar = colorbar(ax.imshow(np.arange(4).reshape(2, 2)), ax)
         fig.canvas.draw()
@@ -1184,8 +1184,8 @@ def test_colorbar_rounds_its_tick_marks():
 
 
 def test_trim_spines_takes_the_outline_off_spans_and_bands_but_not_off_bars():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         bar = ax.bar([1], [1])[0]
         span = ax.axvspan(1.2, 1.8, alpha=0.3)
         marked = ax.axvspan(2.2, 2.8, alpha=0.3, edgecolor="red")
@@ -1215,8 +1215,8 @@ def test_trim_spines_puts_filled_pixels_and_regions_on_the_axis_line(kind):
         ),
         "contourf": lambda ax: ax.contourf(xs, ys, z),
     }[kind]
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         draw(ax)
         trim_spines(ax)
         data_x = ax.dataLim.intervalx
@@ -1231,8 +1231,8 @@ def test_trim_spines_puts_filled_pixels_and_regions_on_the_axis_line(kind):
 def test_trim_spines_still_gives_contour_lines_room_past_zero():
     z = np.random.default_rng(0).random((8, 10))
     xs, ys = np.meshgrid(np.linspace(0, 9, 10), np.linspace(0, 7, 8))
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.contour(xs, ys, z)
         trim_spines(ax)
         assert min(ax.get_xlim()) < 0
@@ -1240,8 +1240,8 @@ def test_trim_spines_still_gives_contour_lines_room_past_zero():
 
 
 def test_trim_spines_gives_a_twin_axes_a_line_and_tick_marks_on_the_right():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.plot([0, 1, 2], [0, 1, 0])
         twin = ax.twinx()
         twin.plot([0, 1, 2], [0, 100, 50])
@@ -1286,7 +1286,7 @@ def _marker_gaps(ax, xs, ys, radius_pt):
 
 def test_trim_spines_extends_the_limits_past_every_marker_without_moving_the_ticks():
     xs, ys = [0.02, 0.5, 0.9, 0.27, 0.6], [0.0097, 0.5, 0.85, 0.93, 0.73]
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, (marked, bare) = plt.subplots(1, 2, figsize=(8, 3))
         marked.scatter(xs, ys, s=36)
         bare.plot(xs, ys, linestyle="none")  # the same data, with no markers
@@ -1308,7 +1308,7 @@ def test_trim_spines_extends_the_limits_past_every_marker_without_moving_the_tic
 
 
 def test_trim_spines_keeps_line_markers_and_big_markers_inside():
-    with pk.context("pgl"):
+    with pk.context("chalk"):
         fig, (on_ticks, big) = plt.subplots(1, 2, figsize=(8, 3))
         xs = np.linspace(0, 10, 11)
         on_ticks.plot(xs, xs * 0.9, "o-", markersize=8)
@@ -1325,8 +1325,8 @@ def test_trim_spines_keeps_line_markers_and_big_markers_inside():
 
 
 def test_trim_spines_ignores_marker_values_a_log_axis_cannot_show():
-    with pk.context("pgl"):
-        fig, ax = _pgl_axes()
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
         ax.scatter([0, 1, 10, 100], [1, 2, 3, 4])
         ax.set_xscale("log")
         with warnings.catch_warnings():
@@ -1341,7 +1341,7 @@ def test_trim_spines_ignores_marker_values_a_log_axis_cannot_show():
 def test_trim_spines_clears_shared_markers_whichever_axes_is_trimmed_first():
     limits = []
     for first in (0, 1):
-        with pk.context("pgl"):
+        with pk.context("chalk"):
             fig, axes = plt.subplots(1, 2, sharey=True, figsize=(6, 3))
             axes[0].plot([0, 1], [2, 8])
             axes[1].scatter([0, 1], [2, 8])

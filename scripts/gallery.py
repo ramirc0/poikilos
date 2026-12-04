@@ -60,7 +60,7 @@ def draw(axes, look, rng):
     ax = axes["hist"]
     for i, shift in enumerate((0, 1.5)):
         data, bins = rng.normal(shift, 1, 500), np.arange(-3, 5.5, 0.5)
-        if look == "pgl":
+        if look == "chalk":
             # stepfilled outlines the distribution's silhouette, not every bin.
             ax.hist(data, bins, histtype="stepfilled", facecolor=to_rgba(f"C{i}", 0.7))
         else:
@@ -68,13 +68,13 @@ def draw(axes, look, rng):
     ax.set(title="Histograms", xlabel="value", ylabel="count")
 
     ax = axes["heatmap"]
-    # None takes the look's own colormap: viridis, or pgl-blue on the pgl themes.
+    # None takes the look's own colormap: viridis, or chalk-blue on the chalk themes.
     image = ax.imshow(rng.uniform(0, 1, (4, 6)))
     ax.set(title="Heatmap", xticks=range(6), yticks=range(4))
     ax.set_xticklabels(list("ABCDEF"))
     ax.set_yticklabels(["w", "x", "y", "z"])
     ax.grid(False)
-    if look == "pgl":
+    if look == "chalk":
         pk.colorbar(image, ax)
     else:
         ax.figure.colorbar(image, ax=ax)
@@ -125,7 +125,7 @@ def render(theme):
                 pk.despine(ax, categorical_x=cat_x, categorical_y=cat_y)
             elif look == "zed":
                 pk.despine(ax, categorical_x=cat_x, categorical_y=cat_y, offset=7.5)
-            elif look == "pgl":
+            elif look == "chalk":
                 for axis, cat in ((ax.xaxis, cat_x), (ax.yaxis, cat_y)):
                     if cat:
                         axis.grid(False)

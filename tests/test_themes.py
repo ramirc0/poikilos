@@ -42,8 +42,8 @@ def test_public_api():
         "rose-pine-dawn",
         "lilaq",
         "lilaq-moon",
-        "pgl",
-        "pgl-dark",
+        "chalk",
+        "chalk-dark",
         "zed",
     ]
 
@@ -140,8 +140,8 @@ def test_plain_look_keeps_skill_rules(theme):
     assert not rc.get("axes.grid", False)
 
 
-def test_pgl_look_keeps_skill_rules():
-    pk.use("pgl")
+def test_chalk_look_keeps_skill_rules():
+    pk.use("chalk")
     rc = mpl.rcParams
     assert rc["font.family"] == ["sans-serif"]
     assert rc["font.sans-serif"] == ["Overpass", "Arial", "Arimo", "DejaVu Sans"]
@@ -217,8 +217,8 @@ def test_zed_palette_starts_with_warm_black_and_red():
     assert palette.scatter_edge == "#ffffff"
 
 
-def test_pgl_zero_line_is_solid_black_at_1_6_pt():
-    pk.use("pgl")
+def test_chalk_zero_line_is_solid_black_at_1_6_pt():
+    pk.use("chalk")
     (line,) = pk.zero_line(Figure().subplots())
     assert line.get_color() == "#000000"
     assert line.get_linewidth() == 1.6
@@ -295,9 +295,9 @@ def test_lilaq_font_is_the_10_pt_cut():
 
 
 @pytest.mark.parametrize(
-    ("theme", "outline"), [("pgl", "#4c4c4c"), ("pgl-dark", "#c0c0c0")]
+    ("theme", "outline"), [("chalk", "#4c4c4c"), ("chalk-dark", "#c0c0c0")]
 )
-def test_pgl_themes_outline_filled_shapes(theme, outline):
+def test_chalk_themes_outline_filled_shapes(theme, outline):
     params = pk.rc_params(theme)
     assert params["patch.edgecolor"] == params["scatter.edgecolors"] == outline
     assert params["patch.force_edgecolor"] is True
@@ -325,14 +325,14 @@ def test_dark_outline_has_the_light_outlines_lightness_distance_from_its_backgro
         )
         return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
 
-    light, dark = pk.PALETTES["pgl"], pk.PALETTES["pgl-dark"]
+    light, dark = pk.PALETTES["chalk"], pk.PALETTES["chalk-dark"]
     gap = lightness(light.background) - lightness(light.outline)
     assert lightness(dark.outline) - lightness(dark.background) == pytest.approx(
         gap, abs=0.01
     )
 
 
-@pytest.mark.parametrize("theme", ["pgl", "pgl-dark"])
+@pytest.mark.parametrize("theme", ["chalk", "chalk-dark"])
 def test_outlines_can_be_turned_off(theme):
     params = pk.rc_params(theme, outlines=False)
     assert "patch.force_edgecolor" not in params
@@ -355,21 +355,21 @@ def test_outlines_default_on_and_leave_other_themes_alone():
 
 
 def test_a_palette_with_an_outline_outlines_any_look():
-    assert pk.rc_params("zed", palette="pgl")["patch.force_edgecolor"] is True
+    assert pk.rc_params("zed", palette="chalk")["patch.force_edgecolor"] is True
     assert "patch.force_edgecolor" not in pk.rc_params(
-        "zed", palette="pgl", outlines=False
+        "zed", palette="chalk", outlines=False
     )
 
 
 def test_use_restores_outlines_after_a_theme_without_them():
-    pk.use("pgl")
+    pk.use("chalk")
     assert mpl.rcParams["patch.force_edgecolor"] is True
     pk.use("plain")
     assert mpl.rcParams["patch.force_edgecolor"] is False
 
 
-@pytest.mark.parametrize("theme", ["pgl", "pgl-dark"])
-def test_pgl_boxplots_take_a_blue_median_and_a_pink_mean(theme):
+@pytest.mark.parametrize("theme", ["chalk", "chalk-dark"])
+def test_chalk_boxplots_take_a_blue_median_and_a_pink_mean(theme):
     palette = pk.PALETTES[theme]
     params = pk.rc_params(theme)
     assert params["boxplot.medianprops.color"] == palette.colors["blue"]

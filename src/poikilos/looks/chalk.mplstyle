@@ -1,4 +1,4 @@
-# The Programmable Genomics Laboratory look: seaborn's whitegrid with a bottom and a left axis
+# The chalk look: seaborn's whitegrid with a bottom and a left axis
 # line and outward ticks on the side of the tick labels, over a dashed grid. Call
 # trim_spines(ax) to fit each continuous axis to its data and round the tick ends.
 # Do not pair with despine(), which offsets the spines and refits the limits.

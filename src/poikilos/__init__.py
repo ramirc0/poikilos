@@ -1,6 +1,6 @@
 """Matplotlib themes and figure helpers."""
 
-from . import colormaps as _colormaps  # noqa: F401  registers the pgl colormaps
+from . import colormaps as _colormaps  # noqa: F401  registers the chalk colormaps
 from .helpers import (
     colorbar,
     despine,

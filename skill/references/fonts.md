@@ -27,8 +27,8 @@ Computer Modern (`mathtext.fontset: cm`). Under Palatino, set
 `mathtext.fontset: custom` and `mathtext.rm`, `.it` and `.bf` to the same
 family so exponents match the text.
 
-**pgl** (`font.sans-serif`): `Overpass`, `Arial`, `Arimo`, `DejaVu Sans`. The
-lab's papers use Arial. Google Fonts ships Overpass as a variable TrueType
+**chalk** (`font.sans-serif`): `Overpass`, `Arial`, `Arimo`, `DejaVu Sans`.
+Google Fonts ships Overpass as a variable TrueType
 font. matplotlib reads only its default instance, so bold text renders at the
 regular weight. Debian's `fonts-overpass` package installs static CFF (`.otf`)
 cuts instead. `pdf.fonttype: 42` suits this chain only when Overpass resolves

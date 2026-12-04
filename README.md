@@ -11,7 +11,7 @@ look takes any palette.
 | `plain`, `plain-dark` | plain | matplotlib's tab10 on white or `#242424` |
 | `rose-pine`, `rose-pine-moon`, `rose-pine-dawn` | plain | [Rosé Pine](https://rosepinetheme.com) |
 | `lilaq`, `lilaq-moon` | lilaq | [lilaq](https://lilaq.org) 0.6.0, default and moon |
-| `pgl`, `pgl-dark` | pgl | seaborn's whitegrid greys with trimmed axis lines on white, or the same cycle on warm black `#1e1b18`; the lab's eight-color pastel cycle |
+| `chalk`, `chalk-dark` | chalk | seaborn's whitegrid greys with trimmed axis lines on white, or the same cycle on warm black `#1e1b18`; an eight-color pastel cycle |
 | `zed` | zed | Illustrator's CMYK swatches, warm black `#231F20` |
 
 | Light | Dark |
@@ -19,7 +19,7 @@ look takes any palette.
 | ![plain](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/plain.png) | ![plain-dark](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/plain-dark.png) |
 | ![rose-pine-dawn](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/rose-pine-dawn.png) | ![rose-pine](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/rose-pine.png) |
 | ![lilaq](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/lilaq.png) | ![lilaq-moon](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/lilaq-moon.png) |
-| ![pgl](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/pgl.png) | ![pgl-dark](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/pgl-dark.png) |
+| ![chalk](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/chalk.png) | ![chalk-dark](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/chalk-dark.png) |
 | ![zed](https://raw.githubusercontent.com/ramirc0/poikilos/main/assets/gallery/zed.png) | |
 
 [`rose-pine-moon`](https://github.com/ramirc0/poikilos/blob/main/assets/gallery/rose-pine-moon.png)
@@ -71,8 +71,8 @@ with pk.context("lilaq"):
 `palette=` puts another palette on a theme's look. `rc=` sets any rcParams on
 top. `use()`, `context()` and `rc_params()` all take both.
 
-`outlines=True` is on by default. A palette that names an outline color, as `pgl`
-and `pgl-dark` do, draws it around bars, histograms and scatter markers at 0.75 pt. Span
+`outlines=True` is on by default. A palette that names an outline color, as `chalk`
+and `chalk-dark` do, draws it around bars, histograms and scatter markers at 0.75 pt. Span
 highlights and filled bands (`axvspan`, `fill_between`) get none: `trim_spines` takes
 the default outline off them. `outlines=False` leaves them without an edge, as
 matplotlib does. For histograms, pass `histtype="stepfilled"`, so the outline
@@ -80,7 +80,7 @@ follows the distribution's silhouette. The default `"bar"` outlines every bin. O
 them.
 
 ```python
-pk.use("pgl", outlines=False)
+pk.use("chalk", outlines=False)
 ```
 
 ```python
@@ -191,7 +191,7 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   such as `imshow`'s it ends up taller than the image.
 - `trim_spines(ax, categorical_x=False, categorical_y=False, *, categorical_line=False)` fits each
   continuous axis to its data, for looks that draw a bottom and a left axis
-  line (`pgl`). The limits are the first and last tick, widened to hold all the
+  line (`chalk`). The limits are the first and last tick, widened to hold all the
   data, the axis line runs between the ticks, and the tick marks get round ends. An end tick is the tick
   nearest the data's edge when that is within 15% of the spacing between ticks,
   and otherwise the first tick beyond the edge. A line or a point that falls exactly
@@ -252,10 +252,10 @@ cycle slot and beads dense lines. seaborn would also apply it unevenly.
 `scatterplot` and `pointplot` drop it. `lineplot` keeps it but leaves it out of
 the legend, and without `hue` takes the marker from the wrong cycle slot.
 
-**pgl.** The Programmable Genomics Laboratory's look: seaborn's `whitegrid`
-with a bottom and a left axis line, outward ticks on the side of the tick
+**chalk.** seaborn's `whitegrid`
+style with a bottom and a left axis line, outward ticks on the side of the tick
 labels, a dashed grid, and a 0.75 pt outline on filled shapes (`#4c4c4c`; `#c0c0c0`
-in `pgl-dark`; `outlines=False` turns it off). Call
+in `chalk-dark`; `outlines=False` turns it off). Call
 `pk.trim_spines(ax)` last to fit each continuous axis to its data, with end ticks
 at or just beyond it and round tick ends.
 Never call `despine` on it, because that offsets the spines and refits the
@@ -269,14 +269,14 @@ pk.trim_spines(ax, categorical_x=True)  # call last; the categories get no line 
 
 Heatmaps pass both axes to `trim_spines` (`categorical_x=True, categorical_y=True`),
 which leaves labels only, and turn the grid off (`ax.grid(False)`). The look registers opacity colormaps built from
-the cycle: `pgl-blue`, `pgl-yellow`, `pgl-pink`, `pgl-cyan`, `pgl-red`,
-`pgl-green`, `pgl-purple` and `pgl-orange` start from a faint tint of one color,
+the cycle: `chalk-blue`, `chalk-yellow`, `chalk-pink`, `chalk-cyan`, `chalk-red`,
+`chalk-green`, `chalk-purple` and `chalk-orange` start from a faint tint of one color,
 fade it in and deepen it to a dark shade of the same hue, for strictly positive
 data. Lightness changes evenly along each map, and the lowest value stands out from
 the background, so it is not mistaken for missing data. Give consecutive heatmaps consecutive maps. On a dark
-background use the `-dark` twins (`pgl-blue-dark`), which end in a pale tint.
-`pgl-diverging` runs the blue through a transparent middle to the pink, for data
-centered on zero. The theme sets the default: `pgl-blue` or `pgl-blue-dark`.
+background use the `-dark` twins (`chalk-blue-dark`), which end in a pale tint.
+`chalk-diverging` runs the blue through a transparent middle to the pink, for data
+centered on zero. The theme sets the default: `chalk-blue` or `chalk-blue-dark`.
 Draw colorbars with `pk.colorbar(image, ax)`, which has no outline and is as
 tall as the heatmap.
 
@@ -335,7 +335,7 @@ DejaVu family bundled with matplotlib, so a missing font falls back silently.
 - plain: Anthropic Sans Text, Google Sans Flex, Arimo, Arial, DejaVu Sans.
 - lilaq: New Computer Modern, Palatino Linotype, P052, DejaVu Serif. Math uses
   matplotlib's bundled Computer Modern.
-- pgl: Overpass, Arial, Arimo, DejaVu Sans.
+- chalk: Overpass, Arial, Arimo, DejaVu Sans.
 - zed: Helvetica Neue, Helvetica, Nimbus Sans, Arial, DejaVu Sans. Titles use
   the Medium weight. matplotlib 3.11 reads each face of macOS's
   `HelveticaNeue.ttc`. The fallbacks have Helvetica's shapes but no Medium.
