@@ -11,7 +11,7 @@ and each theme's look.
   image baselines and a line here.
 - A bug fix that leaves the API and the looks alone is a patch release.
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-12-04)
 
 ### Breaking
 
