@@ -1574,3 +1574,42 @@ def test_despine_still_offsets_by_10_points():
         pk.despine(ax)
         assert _offsets(ax)["left"] == _offsets(ax)["bottom"] == 10
     plt.close(fig)
+
+
+def _grid_ink(ax, fig, name, tick):
+    """The rows (or columns) of grid color across a grid line, averaged along its length,
+    over the part of the axes that holds no data. Full grid gray counts as one pixel."""
+    fig.canvas.draw()
+    image = np.asarray(fig.canvas.buffer_rgba(), float)[..., :3].mean(axis=2)
+    box = ax.get_window_extent()
+    height = image.shape[0]
+    grid = np.mean(to_rgb(mpl.rcParams["grid.color"])) * 255
+    x0, x1 = int(box.x0), int(box.x1)
+    y0, y1 = height - int(box.y1), height - int(box.y0)
+    if name == "y":
+        row = height - round(ax.transData.transform((0, tick))[1])
+        strip = image[row - 8 : row + 9, x0 + int(0.8 * (x1 - x0)) : x1 - 4]
+        across = strip
+    else:
+        col = round(ax.transData.transform((tick, 0))[0])
+        strip = image[y0 + 4 : y0 + int(0.2 * (y1 - y0)), col - 8 : col + 9]
+        across = strip.T
+    return ((255 - across) / (255 - grid)).sum(axis=0).mean()
+
+
+def test_trim_spines_draws_the_grid_line_on_an_edge_tick_as_thick_as_the_others():
+    with pk.context("chalk"):
+        fig, ax = plt.subplots(figsize=(6, 3.6), dpi=200)
+        # Data far from the right and top edges, so the strips measured hold grid lines only.
+        ax.plot([0, 1, 2, 3, 4, 5], [-0.4, -0.3, -0.2, -0.1, 0, 0.1])
+        ax.set_xlim(0, 10)
+        ax.set_ylim(-0.4, 1.0)
+        ax.set_xticks(np.arange(0, 11, 2))
+        trim_spines(ax)
+        for name, ticks in (("x", ax.get_xticks()), ("y", ax.get_yticks())):
+            ink = [_grid_ink(ax, fig, name, tick) for tick in ticks]
+            # The first and last tick are on the edges; the rest are inside.
+            inside = np.median(ink[1:-1])
+            assert ink[0] == pytest.approx(inside, rel=0.2), (name, ink)
+            assert ink[-1] == pytest.approx(inside, rel=0.2), (name, ink)
+    plt.close(fig)

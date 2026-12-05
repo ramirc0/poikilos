@@ -104,6 +104,17 @@ def despine(ax, categorical_x=False, categorical_y=False, offset=10):
     _unclip(ax)
 
 
+def _unclip_grid(ax):
+    """Draw the grid lines at the edges of the axes whole.
+
+    The limits are the end ticks, so a grid line there sits on the edge of the axes, and
+    the axes clip its outer half. Unclipped, it is as thick as the others.
+    """
+    for axis in (ax.xaxis, ax.yaxis):
+        for tick in [*axis.get_major_ticks(), *axis.get_minor_ticks()]:
+            tick.gridline.set_clip_on(False)
+
+
 def _unclip(ax):
     """Draw the plotted artists whole where they meet the limits, if the limits hold all the data."""
     # Unclipped, data outside the limits would draw. A log axis leaves values <= 0
@@ -519,6 +530,7 @@ def trim_spines(
     _round_ticks(ax)
     _unoutline(ax)
     _unclip(ax)
+    _unclip_grid(ax)
 
 
 def colorbar(mappable, ax=None, *, width=0.045, pad=0.04, **kwargs):
