@@ -51,3 +51,34 @@ def test_theme_image(theme, tmp_path):
         shutil.copy(actual, expected)
         pytest.fail(f"wrote missing baseline {expected}; review and commit it")
     assert compare_images(expected, actual, tol=0) is None
+
+
+def trimmed_figure():
+    """A scatter, a histogram and a bar chart, after trim_spines."""
+    width, height = mpl.rcParams["figure.figsize"]
+    fig, (scatter, hist, bars) = plt.subplots(1, 3, figsize=(3 * width, height))
+    rng = np.random.default_rng(0)
+    scatter.scatter(np.arange(40), np.sort(rng.beta(2, 1.5, 40)), s=20)
+    scatter.set(title="Scatter", xlabel="rank", ylabel="value")
+    hist.hist(rng.normal(5, 1, 300), bins=15)
+    hist.set(title="Histogram", xlabel="value", ylabel="count")
+    bars.bar(["a", "b", "c"], [3, 5, 2])
+    bars.set(title="Bars", ylabel="count")
+    for ax, kwargs in ((scatter, {}), (hist, {}), (bars, {"categorical_x": True})):
+        pk.trim_spines(ax, **kwargs)
+    return fig
+
+
+@pytest.mark.parametrize("theme", ["chalk", "chalk-dark"])
+def test_trimmed_image(theme, tmp_path):
+    expected = BASELINE / f"{theme}-trimmed.png"
+    actual = tmp_path / f"{theme}-trimmed.png"
+    with pk.context(theme, rc=FONTS):
+        fig = trimmed_figure()
+        fig.savefig(actual, dpi=100)
+        plt.close(fig)
+    if not expected.exists():
+        expected.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(actual, expected)
+        pytest.fail(f"wrote missing baseline {expected}; review and commit it")
+    assert compare_images(expected, actual, tol=0) is None
