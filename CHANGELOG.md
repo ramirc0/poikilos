@@ -26,6 +26,9 @@ and each theme's look.
   reaches past the 8 pt. Before, the lines sat on the edge of the axes, so a point at
   the start of an axis sat on its line and the limits grew to keep it off.
   `offset=0` gives the previous placement. The new `offset` keyword takes points.
+  The grid line on an end tick is drawn whole. The limit is the end tick, so that line
+  sits on the edge of the axes, and the axes clipped its outer half, leaving it half as
+  thick as the others (the bottom tick of a ranked-scores plot, for one).
 
 ## 2.0.0 (2026-12-04)
 
