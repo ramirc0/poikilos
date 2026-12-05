@@ -11,6 +11,22 @@ and each theme's look.
   image baselines and a line here.
 - A bug fix that leaves the API and the looks alone is a patch release.
 
+## Unreleased
+
+### Changed
+
+- `trim_spines` stands each axis line 8 pt off the plot area, so on `chalk` and
+  `chalk-dark` the left and bottom lines no longer meet at a corner and the dashed
+  grid ends at the end ticks. A scatter plot or a line plot offsets both lines. A
+  line that a filled shape rests on at zero stays on the plot area: a histogram or a
+  bar chart keeps its x line at y = 0 and offsets only its y line, and a horizontal
+  bar chart does the reverse. A categorical axis still has no line. The gap clears
+  the data where an axis starts, so the limit there is the end tick: a point on zero
+  no longer gets 15% of a tick spacing past it, and a marker gets room only for what
+  reaches past the 8 pt. Before, the lines sat on the edge of the axes, so a point at
+  the start of an axis sat on its line and the limits grew to keep it off.
+  `offset=0` gives the previous placement. The new `offset` keyword takes points.
+
 ## 2.0.0 (2026-12-04)
 
 ### Breaking
