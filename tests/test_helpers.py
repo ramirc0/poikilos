@@ -798,7 +798,7 @@ def test_trim_spines_spaces_the_ticks_as_matplotlib_does():
         fig, (plain, trimmed) = plt.subplots(1, 2, figsize=(8, 3))
         for ax in (plain, trimmed):
             ax.plot([0, 1], [12, 87])
-        trim_spines(trimmed)
+        trim_spines(trimmed, offset=0)
         fig.canvas.draw()
         assert np.diff(trimmed.get_yticks())[0] == np.diff(plain.get_yticks())[0]
         assert trimmed.get_ylim() == (10, 90)
@@ -821,7 +821,7 @@ def test_trim_spines_gives_data_that_falls_on_zero_room_past_it():
     with pk.context("chalk"):
         fig, ax = _chalk_axes()
         ax.plot([0, 1, 2], [0, 1, 2])
-        trim_spines(ax)
+        trim_spines(ax, offset=0)
         for name in ("x", "y"):
             axis, spine, (low, _) = _fitted(ax, name)
             ticks = axis.get_majorticklocs()
@@ -900,8 +900,8 @@ def test_trim_spines_gives_a_line_or_an_unfilled_histogram_room_past_zero():
             histtype="step",
         )
         line.plot([0, 1, 2], [0, 1, 2])
-        trim_spines(outline)
-        trim_spines(line)
+        trim_spines(outline, offset=0)
+        trim_spines(line, offset=0)
         for ax in (outline, line):
             ticks = ax.get_yticks()
             assert min(ax.get_ylim()) == pytest.approx(-0.15 * (ticks[1] - ticks[0]))
@@ -1234,7 +1234,7 @@ def test_trim_spines_still_gives_contour_lines_room_past_zero():
     with pk.context("chalk"):
         fig, ax = _chalk_axes()
         ax.contour(xs, ys, z)
-        trim_spines(ax)
+        trim_spines(ax, offset=0)
         assert min(ax.get_xlim()) < 0
     plt.close(fig)
 
@@ -1290,8 +1290,8 @@ def test_trim_spines_extends_the_limits_past_every_marker_without_moving_the_tic
         fig, (marked, bare) = plt.subplots(1, 2, figsize=(8, 3))
         marked.scatter(xs, ys, s=36)
         bare.plot(xs, ys, linestyle="none")  # the same data, with no markers
-        trim_spines(marked)
-        trim_spines(bare)
+        trim_spines(marked, offset=0)
+        trim_spines(bare, offset=0)
         for name in ("get_xticks", "get_yticks"):
             assert list(getattr(marked, name)()) == list(getattr(bare, name)())
         for side in ("bottom", "left"):
@@ -1313,8 +1313,8 @@ def test_trim_spines_keeps_line_markers_and_big_markers_inside():
         xs = np.linspace(0, 10, 11)
         on_ticks.plot(xs, xs * 0.9, "o-", markersize=8)
         big.scatter([0, 1, 2], [0, 1, 0], s=400)
-        trim_spines(on_ticks)
-        trim_spines(big)
+        trim_spines(on_ticks, offset=0)
+        trim_spines(big, offset=0)
         for ax, x, y, radius in (
             (on_ticks, xs, xs * 0.9, 4.5),
             (big, [0, 1, 2], [0, 1, 0], 10),
@@ -1331,7 +1331,7 @@ def test_trim_spines_ignores_marker_values_a_log_axis_cannot_show():
         ax.set_xscale("log")
         with warnings.catch_warnings():
             warnings.simplefilter("error")
-            trim_spines(ax)
+            trim_spines(ax, offset=0)
         low, high = sorted(ax.get_xlim())
         assert ax.spines["bottom"].get_bounds() == pytest.approx((1, 100))
         assert 0.1 < low < 1 and 100 < high < 1000
@@ -1345,8 +1345,8 @@ def test_trim_spines_clears_shared_markers_whichever_axes_is_trimmed_first():
             fig, axes = plt.subplots(1, 2, sharey=True, figsize=(6, 3))
             axes[0].plot([0, 1], [2, 8])
             axes[1].scatter([0, 1], [2, 8])
-            trim_spines(axes[first])
-            trim_spines(axes[1 - first])
+            trim_spines(axes[first], offset=0)
+            trim_spines(axes[1 - first], offset=0)
             limits.append(axes[0].get_ylim())
         plt.close(fig)
     assert limits[0] == pytest.approx(limits[1])
@@ -1358,3 +1358,258 @@ def test_trim_spines_gives_lines_without_markers_the_usual_fit():
     (_, high), _, (x_bounds, _) = _limits_after(lambda ax: ax.plot([3, 10.0], [0, 1]))
     assert x_bounds[1] == 10
     assert high == 10
+
+
+def _offsets(ax):
+    """Each spine's outward offset in points."""
+    return {side: spine.get_position()[1] for side, spine in ax.spines.items()}
+
+
+def test_trim_spines_stands_both_lines_off_the_plot_area_by_8_points():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.scatter([0, 1, 2], [0.5, 1, 2])
+        trim_spines(ax)
+        offsets = _offsets(ax)
+    assert offsets["left"] == offsets["bottom"] == 8
+    plt.close(fig)
+
+
+def test_trim_spines_takes_the_offset_as_a_keyword_in_points():
+    with pk.context("chalk"):
+        _, ax = _chalk_axes()
+        ax.plot([0, 1, 2], [0, 1, 2])
+        trim_spines(ax, offset=3)
+        assert _offsets(ax)["left"] == _offsets(ax)["bottom"] == 3
+    with pk.context("chalk"):
+        _, ax = _chalk_axes()
+        ax.plot([0, 1, 2], [0, 1, 2])
+        trim_spines(ax, offset=0)
+        assert _offsets(ax)["left"] == _offsets(ax)["bottom"] == 0
+    plt.close("all")
+
+
+def test_trim_spines_moves_a_line_without_moving_its_ticks_off_it():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.plot([0, 1, 2], [0, 1, 2])
+        trim_spines(ax)
+        fig.canvas.draw()
+        spine = ax.spines["left"]
+        # Tick marks hang off the line, so they move with it: the first tick's mark sits
+        # at the same distance from the axes as the line.
+        tick = ax.yaxis.get_major_ticks()[0].tick1line
+        mark = tick.get_transform().transform((0, 0))[0]
+        axes_edge = ax.transAxes.transform((0, 0))[0]
+        assert axes_edge - mark == pytest.approx(8 * fig.dpi / 72)
+        assert spine.get_bounds() == (min(ax.get_yticks()), max(ax.get_yticks()))
+    plt.close(fig)
+
+
+def test_trim_spines_keeps_the_end_tick_as_the_limit_where_the_gap_clears_a_point():
+    # Data on zero would otherwise get 15% of a spacing past it, to clear the line.
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.scatter([0, 1, 2], [0, 1, 2], s=36)
+        trim_spines(ax)
+        assert min(ax.get_xlim()) == 0 and min(ax.get_ylim()) == 0
+    plt.close(fig)
+
+
+def test_trim_spines_extends_the_limit_by_what_a_marker_reaches_past_the_gap():
+    with pk.context("chalk"):
+        fig, (small, big) = plt.subplots(1, 2, figsize=(8, 3))
+        small.scatter([0, 1, 2], [0, 1, 2], s=36)  # radius 3 pt, inside the 8 pt gap
+        big.scatter([0, 1, 2], [0, 1, 2], s=1000)  # radius 16 pt
+        trim_spines(small)
+        trim_spines(big)
+        assert min(small.get_xlim()) == 0
+        assert min(big.get_xlim()) < 0
+        # The line's end tick stays where it was.
+        assert big.spines["bottom"].get_bounds()[0] == 0
+    plt.close(fig)
+
+
+def test_trim_spines_keeps_the_far_ends_as_they_were():
+    # No line stands at the high end, so a marker there still gets room past the tick.
+    xs = [0, 1, 2, 3, 4]
+    with pk.context("chalk"):
+        fig, (marked, bare) = plt.subplots(1, 2, figsize=(8, 3))
+        marked.scatter(xs, xs, s=100)
+        bare.plot(xs, xs, linestyle="none")
+        trim_spines(marked)
+        trim_spines(bare)
+        assert max(marked.get_xlim()) > max(bare.get_xlim())
+    plt.close(fig)
+
+
+def test_trim_spines_leaves_the_x_line_on_the_baseline_of_bars_and_histograms():
+    rng = np.random.default_rng(0)
+    with pk.context("chalk"):
+        fig, (hist, bars, area) = plt.subplots(1, 3, figsize=(10, 3))
+        hist.hist(rng.normal(5, 1, 200), bins=15)
+        bars.bar([1, 2, 3], [3, 5, 2])
+        area.fill_between([1, 2, 3], 0, [1, 3, 2])
+        for ax in (hist, bars, area):
+            trim_spines(ax)
+            offsets = _offsets(ax)
+            assert offsets["bottom"] == 0
+            assert offsets["left"] == 8
+    plt.close(fig)
+
+
+def test_trim_spines_leaves_the_y_line_on_the_baseline_of_horizontal_bars():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.barh([1, 2, 3], [3, 5, 2])
+        trim_spines(ax)
+        offsets = _offsets(ax)
+        assert offsets["left"] == 0
+        assert offsets["bottom"] == 8
+    plt.close(fig)
+
+
+def test_trim_spines_offsets_both_lines_for_a_histogram_off_zero_or_negative_bars():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.bar([1, 2, 3], [-3, 5, 2])
+        trim_spines(ax)
+        # The bars reach below zero, so none rests on the bottom edge.
+        assert _offsets(ax)["bottom"] == 8
+    plt.close(fig)
+
+
+def test_trim_spines_offsets_only_the_value_line_of_a_categorical_axis():
+    with pk.context("chalk"):
+        _, ax = _chalk_axes()
+        ax.bar(list("abc"), [3, 5, 2])
+        trim_spines(ax, categorical_x=True)
+        assert not ax.spines["bottom"].get_visible()
+        # The bars rest on y = 0, where the hidden x line would be; the y line still
+        # stands off the first bar.
+        assert _offsets(ax)["left"] == 8
+    with pk.context("chalk"):
+        _, ax = _chalk_axes()
+        ax.boxplot([[1, 2, 3, 4], [2, 3, 4, 8]])
+        trim_spines(ax, categorical_x=True)
+        assert not ax.spines["bottom"].get_visible()
+        assert _offsets(ax)["left"] == 8
+    plt.close("all")
+
+
+def test_trim_spines_offsets_a_kept_categorical_line_like_a_continuous_one():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.boxplot([[1, 2, 3, 4], [2, 3, 4, 8]])
+        trim_spines(ax, categorical_x=True, categorical_line=True)
+        assert ax.spines["bottom"].get_visible()
+        assert _offsets(ax)["bottom"] == _offsets(ax)["left"] == 8
+    plt.close(fig)
+
+
+def test_trim_spines_gives_a_heatmap_no_lines_to_move():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.imshow(np.arange(12).reshape(3, 4))
+        trim_spines(ax, categorical_x=True, categorical_y=True)
+        assert _offsets(ax)["left"] == _offsets(ax)["bottom"] == 0
+        assert not ax.spines["left"].get_visible()
+        assert not ax.spines["bottom"].get_visible()
+    plt.close(fig)
+
+
+def test_trim_spines_stands_a_twin_axes_right_line_off_the_plot_area():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.plot([0, 1, 2], [0, 1, 0])
+        twin = ax.twinx()
+        twin.plot([0, 1, 2], [0, 100, 50])
+        trim_spines(ax)
+        trim_spines(twin)
+        assert _offsets(twin)["right"] == 8
+        assert _offsets(ax)["left"] == 8
+    plt.close(fig)
+
+
+def test_trim_spines_gives_zero_room_at_the_end_of_an_inverted_axis_with_no_line():
+    # An inverted y axis draws its high values at the bottom, where the x line stands.
+    # Zero is then at the top, with no line to clear.
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.plot([0, 1, 2], [0, 1, 2])
+        ax.invert_yaxis()
+        trim_spines(ax)
+        low, high = sorted(ax.get_ylim())
+        assert low < 0
+        assert high == 2
+    plt.close(fig)
+
+
+def test_trim_spines_keeps_tick_label_rotation_when_it_moves_a_line():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.plot([0, 1, 2], [0, 1, 2])
+        ax.tick_params(axis="x", labelrotation=45)
+        trim_spines(ax)
+        fig.canvas.draw()
+        assert all(label.get_rotation() == 45 for label in ax.xaxis.get_ticklabels())
+    plt.close(fig)
+
+
+def test_trim_spines_leaves_limits_set_by_hand_and_still_offsets_the_lines():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.plot([0, 1, 2], [0, 1, 2])
+        ax.set_xlim(0.5, 1.5)
+        trim_spines(ax)
+        assert ax.get_xlim() == (0.5, 1.5)
+        assert _offsets(ax)["left"] == 8
+    plt.close(fig)
+
+
+def test_despine_still_offsets_by_10_points():
+    with pk.context("plain"):
+        fig, ax = _chalk_axes()
+        ax.plot([0, 1, 2], [0, 1, 2])
+        pk.despine(ax)
+        assert _offsets(ax)["left"] == _offsets(ax)["bottom"] == 10
+    plt.close(fig)
+
+
+def _grid_ink(ax, fig, name, tick):
+    """The rows (or columns) of grid color across a grid line, averaged along its length,
+    over the part of the axes that holds no data. Full grid gray counts as one pixel."""
+    fig.canvas.draw()
+    image = np.asarray(fig.canvas.buffer_rgba(), float)[..., :3].mean(axis=2)
+    box = ax.get_window_extent()
+    height = image.shape[0]
+    grid = np.mean(to_rgb(mpl.rcParams["grid.color"])) * 255
+    x0, x1 = int(box.x0), int(box.x1)
+    y0, y1 = height - int(box.y1), height - int(box.y0)
+    if name == "y":
+        row = height - round(ax.transData.transform((0, tick))[1])
+        strip = image[row - 8 : row + 9, x0 + int(0.8 * (x1 - x0)) : x1 - 4]
+        across = strip
+    else:
+        col = round(ax.transData.transform((tick, 0))[0])
+        strip = image[y0 + 4 : y0 + int(0.2 * (y1 - y0)), col - 8 : col + 9]
+        across = strip.T
+    return ((255 - across) / (255 - grid)).sum(axis=0).mean()
+
+
+def test_trim_spines_draws_the_grid_line_on_an_edge_tick_as_thick_as_the_others():
+    with pk.context("chalk"):
+        fig, ax = plt.subplots(figsize=(6, 3.6), dpi=200)
+        # Data far from the right and top edges, so the strips measured hold grid lines only.
+        ax.plot([0, 1, 2, 3, 4, 5], [-0.4, -0.3, -0.2, -0.1, 0, 0.1])
+        ax.set_xlim(0, 10)
+        ax.set_ylim(-0.4, 1.0)
+        ax.set_xticks(np.arange(0, 11, 2))
+        trim_spines(ax)
+        for name, ticks in (("x", ax.get_xticks()), ("y", ax.get_yticks())):
+            ink = [_grid_ink(ax, fig, name, tick) for tick in ticks]
+            # The first and last tick are on the edges; the rest are inside.
+            inside = np.median(ink[1:-1])
+            assert ink[0] == pytest.approx(inside, rel=0.2), (name, ink)
+            assert ink[-1] == pytest.approx(inside, rel=0.2), (name, ink)
+    plt.close(fig)

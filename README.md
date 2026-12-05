@@ -189,13 +189,19 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   colorbar without an outline, as tall as the axes as drawn. `fig.colorbar` is
   as tall as the box the layout gave the axes, so beside a fixed-aspect image
   such as `imshow`'s it ends up taller than the image.
-- `trim_spines(ax, categorical_x=False, categorical_y=False, *, categorical_line=False)` fits each
+- `trim_spines(ax, categorical_x=False, categorical_y=False, *, categorical_line=False, offset=8)` fits each
   continuous axis to its data, for looks that draw a bottom and a left axis
   line (`chalk`). The limits are the first and last tick, widened to hold all the
   data, the axis line runs between the ticks, and the tick marks get round ends. An end tick is the tick
   nearest the data's edge when that is within 15% of the spacing between ticks,
-  and otherwise the first tick beyond the edge. A line or a point that falls exactly
-  on zero at the end of an axis keeps its tick at zero, and the limit stands out
+  and otherwise the first tick beyond the edge. Each axis line stands `offset` points
+  (8 by default, 0 for none) off the plot area, so the lines do not meet at a corner and
+  the grid ends at the end ticks. The gap clears the data where an axis starts: the limit
+  there is the end tick, with no room past zero and none for a marker that fits in the
+  gap. A line that a filled shape rests on stays on the plot area: the x line of a bar
+  chart or a histogram sits at y = 0, and the y line of a horizontal bar chart at x = 0.
+  At an end with no line offset from it, a line or a point that falls exactly
+  on zero keeps its tick at zero, and the limit stands out
   15% of a tick spacing past it. Markers have a size, so the limits extend past every
   rendered scatter point or line marker until its edge, not its center, is 15% of a
   tick spacing from the edge of the axes, in both directions. The ticks and the axis line
@@ -207,7 +213,7 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   marks, only its labels, 6 pt from the axes, and its limits are left alone. The value
   axis beside it then has no line to stand clear of, so data on zero sits on the edge
   of the axes with no room past it. `categorical_line=True` keeps the full-width line
-  and the tick marks. An axis whose limits were set by hand keeps them. A twin axes (`twinx`) gets its own line and tick marks on the right. Unlike `despine`, it does not move the spines. Call it after everything
+  and the tick marks. An axis whose limits were set by hand keeps them. A twin axes (`twinx`) gets its own line and tick marks on the right. Unlike `despine`, its offset is 8 pt and it keeps a line on the plot area where a filled shape rests on it. Call it after everything
   is drawn.
 - `zero_line(ax, axis="y", **line_kwargs)` draws a bold line at zero, for
   values that change sign. It uses the frame color at twice the grid width.
@@ -258,7 +264,7 @@ labels, a dashed grid, and a 0.75 pt outline on filled shapes (`#4c4c4c`; `#c0c0
 in `chalk-dark`; `outlines=False` turns it off). Call
 `pk.trim_spines(ax)` last to fit each continuous axis to its data, with end ticks
 at or just beyond it and round tick ends.
-Never call `despine` on it, because that offsets the spines and refits the
+Never call `despine` on it, because that offsets the spines a second time and refits the
 limits.
 
 ```python

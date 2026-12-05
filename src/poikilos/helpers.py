@@ -15,6 +15,21 @@ from matplotlib.text import Text
 from matplotlib.transforms import Bbox
 
 
+def _move_spines(ax, moved, offset):
+    """Move each ``(axis, side)``'s spine outward by ``offset`` points, keeping its tick styling."""
+    # Moving a spine rebuilds its axis's ticks, dropping label styling such as rotation.
+    # A tick's parts depend on the spine only through their transforms.
+    kept = [(axis, axis.majorTicks, axis.minorTicks) for axis, _ in moved]
+    for _, side in moved:
+        ax.spines[side].set_position(("outward", offset))
+    for axis, major, minor in kept:
+        for old, rebuilt in ((major, axis.majorTicks[0]), (minor, axis.minorTicks[0])):
+            for tick in old:
+                for part, new in zip(tick.get_children(), rebuilt.get_children()):
+                    part.set_transform(new.get_transform())
+        axis.majorTicks, axis.minorTicks = major, minor
+
+
 def despine(ax, categorical_x=False, categorical_y=False, offset=10):
     """Offset the continuous axes' spines and trim them to the end ticks.
 
@@ -57,17 +72,7 @@ def despine(ax, categorical_x=False, categorical_y=False, offset=10):
         ]
         if not categorical
     ]
-    # Moving a spine rebuilds its axis's ticks, dropping label styling such as rotation.
-    # A tick's parts depend on the spine only through their transforms.
-    kept = [(axis, axis.majorTicks, axis.minorTicks) for axis, _ in moved]
-    for _, side in moved:
-        ax.spines[side].set_position(("outward", offset))
-    for axis, major, minor in kept:
-        for old, rebuilt in ((major, axis.majorTicks[0]), (minor, axis.minorTicks[0])):
-            for tick in old:
-                for part, moved in zip(tick.get_children(), rebuilt.get_children()):
-                    part.set_transform(moved.get_transform())
-        axis.majorTicks, axis.minorTicks = major, minor
+    _move_spines(ax, [(axis, side) for axis, side in moved], offset)
     ax.tick_params(which="both", top=False, right=False)
     # The locator scales its tick count with the axes size, which layout can change a lot.
     ax.get_figure(root=True).draw_without_rendering()
@@ -97,6 +102,17 @@ def despine(ax, categorical_x=False, categorical_y=False, offset=10):
         set_lim(sorted((lo, hi), reverse=bool(axis.get_inverted())))
         spine.set_bounds(lo, hi)
     _unclip(ax)
+
+
+def _unclip_grid(ax):
+    """Draw the grid lines at the edges of the axes whole.
+
+    The limits are the end ticks, so a grid line there sits on the edge of the axes, and
+    the axes clip its outer half. Unclipped, it is as thick as the others.
+    """
+    for axis in (ax.xaxis, ax.yaxis):
+        for tick in [*axis.get_major_ticks(), *axis.get_minor_ticks()]:
+            tick.gridline.set_clip_on(False)
 
 
 def _unclip(ax):
@@ -212,8 +228,13 @@ def _point_extents(ax, name):
     return out
 
 
-def _fit_axis(ax, name, categorical, zero_room=True, line=False):
-    """Fit one axis's limits, ticks and line to the data. See :func:`trim_spines`."""
+def _fit_axis(ax, name, categorical, zero_room=True, line=False, gap=0.0):
+    """Fit one axis's limits, ticks and line to the data. See :func:`trim_spines`.
+
+    ``gap`` is how far in points the other axis's line stands off the edge where this
+    axis starts, 0 when it sits on the edge. A gap is room enough: the limit at that end
+    is the end tick, and a marker only needs room for what reaches past the gap.
+    """
     axis = ax.xaxis if name == "x" else ax.yaxis
     # A twin axes puts its value axis on the right (or the top); the look draws no spine
     # there, and the twin's own left line would only repeat the first axes'.
@@ -246,6 +267,9 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
         return
     low, high = extent
     inverted = bool(axis.get_inverted())
+    # The other axis's line is at the axes' left or bottom edge, which an inverted axis
+    # draws its high values on.
+    tight_low, tight_high = bool(gap) and not inverted, bool(gap) and inverted
     transform = axis.get_transform()
     s_low, s_high = np.ravel(transform.transform([low, high]))
     span = s_high - s_low
@@ -320,12 +344,14 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
             np.isclose(low, 0, atol=atol)
             and np.isclose(first, 0, atol=atol)
             and not rests_low
+            and not tight_low
         ):
             limits[0] = -_NEAR * step
         if (
             np.isclose(high, 0, atol=atol)
             and np.isclose(last, 0, atol=atol)
             and not rests_high
+            and not tight_high
         ):
             limits[1] = _NEAR * step
     if points:
@@ -336,13 +362,38 @@ def _fit_axis(ax, name, categorical, zero_room=True, line=False):
             size = hi - lo
             for p_low, p_high, radius in points:
                 clear = radius / length * size + _CLEAR * step
-                lo, hi = min(lo, p_low - clear), max(hi, p_high + clear)
+                # Past the line's gap only what the marker reaches beyond it.
+                reach = max(radius - gap, 0) / length * size
+                clear_low = reach if tight_low else clear
+                clear_high = reach if tight_high else clear
+                lo, hi = min(lo, p_low - clear_low), max(hi, p_high + clear_high)
         limits = list(np.ravel(transform.inverted().transform([lo, hi])))
     slack = 1e-9 * max(np.ptp(ticks), 1e-300)
     chosen = ticks[(ticks >= first - slack) & (ticks <= last + slack)]
     axis.set_ticks(chosen)
     set_lim(*limits[::-1] if inverted else limits)
     spine.set_bounds(chosen.min(), chosen.max())
+
+
+def _line_side(ax, axis):
+    """The side of the axes whose spine is ``axis``'s line: the far side on a twin axes."""
+    if axis is ax.xaxis:
+        return "top" if axis.get_ticks_position() == "top" else "bottom"
+    return "right" if axis.get_ticks_position() == "right" else "left"
+
+
+def _rests_on_zero(ax, name):
+    """Whether a filled shape rests on zero where axis ``name`` starts, at the edge of the
+    axes where the other axis's line is. Bars, histograms and areas sit on a line at zero."""
+    axis = ax.xaxis if name == "x" else ax.yaxis
+    filled, extent = _filled_interval(ax, name), _data_interval(ax, name)
+    if filled is None or extent is None:
+        return False
+    end = 1 if axis.get_inverted() else 0
+    atol = 1e-9 * max(extent[1] - extent[0], 1.0)
+    return bool(
+        np.isclose(filled[end], 0, atol=atol) and np.isclose(extent[end], 0, atol=atol)
+    )
 
 
 def _unoutline(ax):
@@ -378,7 +429,7 @@ def _round_ticks(*axes):
 
 
 def trim_spines(
-    ax, categorical_x=False, categorical_y=False, *, categorical_line=False
+    ax, categorical_x=False, categorical_y=False, *, categorical_line=False, offset=8
 ):
     """Fit each continuous axis to its data: end ticks near it, a line to match.
 
@@ -416,9 +467,16 @@ def trim_spines(
     It also takes the theme's outline (see ``outlines`` in :func:`poikilos.use`) off span
     highlights and filled bands, which the outline reaches but should not outline.
 
-    Unlike :func:`despine`, the spines stay put. Call after everything on the figure is
-    drawn, titles and legends included, because the fit reads the data and later
-    artists are not counted.
+    **The lines stand off the plot area.** Each axis line moves outward by ``offset``
+    points, so the lines do not meet at a corner and the grid ends at the end ticks. The
+    gap clears the points at the start of the axis, so the limit there is the end tick
+    itself, with no room added for zero or for a marker that fits in the gap. A line stays
+    on the plot area where a filled shape rests on zero at the other axis: the x line of a
+    bar chart or a histogram sits at y = 0, and a horizontal bar chart's y line at x = 0.
+    The other line is offset all the same. ``offset=0`` keeps every line on the plot area.
+
+    Call after everything on the figure is drawn, titles and legends included, because
+    the fit reads the data and later artists are not counted.
 
     Parameters
     ----------
@@ -432,16 +490,47 @@ def trim_spines(
         heatmaps).
     categorical_line : bool, default False
         Keep a categorical axis's full-width line and tick marks.
+    offset : float, default 8
+        Distance in points between the plot area and each axis line that is not
+        resting on a filled shape. 0 leaves the lines on the plot area.
     """
-    ax.get_figure(root=True).draw_without_rendering()
     # With no line on the other axis, a baseline on zero needs no room to stand clear of it.
     bare_x = categorical_x and not categorical_line
     bare_y = categorical_y and not categorical_line
-    _fit_axis(ax, "x", categorical_x, zero_room=not bare_y, line=categorical_line)
-    _fit_axis(ax, "y", categorical_y, zero_room=not bare_x, line=categorical_line)
+    # A line stands off the plot area, unless a filled shape rests on zero at the other axis.
+    stand_x = bool(offset) and not bare_x and not _rests_on_zero(ax, "y")
+    stand_y = bool(offset) and not bare_y and not _rests_on_zero(ax, "x")
+    # Move the lines before the layout, which makes room for them, so the ticks fit the final size.
+    _move_spines(
+        ax,
+        [
+            (axis, _line_side(ax, axis))
+            for axis, stand in ((ax.xaxis, stand_x), (ax.yaxis, stand_y))
+            if stand
+        ],
+        offset,
+    )
+    ax.get_figure(root=True).draw_without_rendering()
+    _fit_axis(
+        ax,
+        "x",
+        categorical_x,
+        zero_room=not bare_y,
+        line=categorical_line,
+        gap=offset if stand_y else 0.0,
+    )
+    _fit_axis(
+        ax,
+        "y",
+        categorical_y,
+        zero_room=not bare_x,
+        line=categorical_line,
+        gap=offset if stand_x else 0.0,
+    )
     _round_ticks(ax)
     _unoutline(ax)
     _unclip(ax)
+    _unclip_grid(ax)
 
 
 def colorbar(mappable, ax=None, *, width=0.045, pad=0.04, **kwargs):

@@ -1,7 +1,8 @@
 # The chalk look: seaborn's whitegrid with a bottom and a left axis
 # line and outward ticks on the side of the tick labels, over a dashed grid. Call
-# trim_spines(ax) to fit each continuous axis to its data and round the tick ends.
-# Do not pair with despine(), which offsets the spines and refits the limits.
+# trim_spines(ax) to fit each continuous axis to its data, round the tick ends and stand
+# the axis lines 8 pt off the plot area. Do not pair with despine(), which offsets the
+# spines again and refits the limits.
 
 font.family: sans-serif
 font.sans-serif: Overpass, Arial, Arimo, DejaVu Sans

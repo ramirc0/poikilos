@@ -34,8 +34,14 @@ Call `pk.trim_spines(ax)` after everything is drawn. It fits each continuous axi
 to its data. The limits are the first and last tick, widened to hold all the data, the
 line runs between the ticks, and the tick marks get round ends. An end tick is the tick nearest the data's edge
 when that is within 15% of the spacing between ticks, and otherwise the first tick
-beyond the edge, so the line does not end under a bar, a marker or a line. A line or a
-point that falls exactly on zero at the end of an axis keeps its tick at zero, and the
+beyond the edge, so the line does not end under a bar, a marker or a line. Each line
+stands 8 pt off the plot area (`offset=8`; `offset=0` keeps it on the area), so the lines
+do not meet at a corner and the grid ends at the end ticks. The gap clears the data where an
+axis starts: the limit there is the end tick, with no room past zero and none for a
+marker that fits in the gap. A line a filled shape rests on stays on the plot area: the x
+line of a bar chart or a histogram sits at y = 0, and the y line of a horizontal bar chart
+at x = 0. At an end with no line offset from it, a line or a
+point that falls exactly on zero keeps its tick at zero, and the
 limit stands out 15% of a tick spacing past it. Markers have a size, so the limits
 extend past every rendered scatter point or line marker until its edge is 15% of a tick
 spacing from the edge of the axes, both ways; the ticks and the axis line stay where they
@@ -50,8 +56,8 @@ limits set by hand keeps its limits. A twin axes (`twinx`) gets its own line and
 marks on the right. The look alone gives
 full-width lines and square tick ends.
 
-Do not call `despine` on this look. It offsets the spines by 10 pt and refits
-the limits to the ticks. `label_points` works on any look.
+Do not call `despine` on this look. It offsets the spines by 10 pt, on top of
+`trim_spines`'s 8 pt, and refits the limits to the ticks. `label_points` works on any look.
 
 ## The palette
 

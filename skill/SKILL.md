@@ -53,10 +53,10 @@ later and matplotlib 3.11 or later.
 7. **lilaq look: apply the tick and dot recipes** from
    [references/lilaq.md](references/lilaq.md).
 8. **chalk look: never call `despine`; call `pk.trim_spines(ax)` last on every
-   axes.** `despine` offsets the spines and refits the limits. `trim_spines` fits
+   axes.** `despine` would offset the spines a second time and refit the limits. `trim_spines` fits
    each continuous axis to its data (end ticks within 15% of a tick spacing of its
-   edge, or one beyond; room past a zero line, but filled shapes such as bars and
-   histograms sit on it; limits extend 15% of a spacing past every rendered marker) and rounds the tick ends. Pass
+   edge, or one beyond), stands each axis line 8 pt off the plot area (a bar's or a
+   histogram's baseline line stays at zero), and rounds the tick ends. Pass
    `categorical_x=True` (or `categorical_y=True`) for a categorical axis, which
    gets no line and no tick marks, only labels; heatmaps pass both. Color heatmaps with the `chalk-*`
    colormaps: consecutive maps (blue, yellow, pink, ...) for positive data (the
@@ -100,7 +100,7 @@ pk.despine(ax, categorical_x=False, categorical_y=False, offset=10)
 pk.fit_legend(fig)                           # grow fig so outside legends keep the axes size
 pk.label_points(ax, points, labels, offsets=None, leader=True, **text_kwargs)
 pk.save_figure(fig, path, formats=("svg", "png"), **savefig_kwargs)  # -> paths, in order
-pk.trim_spines(ax, categorical_x=False, categorical_y=False, categorical_line=False)  # chalk: fit each axis to its data, round the ticks
+pk.trim_spines(ax, categorical_x=False, categorical_y=False, categorical_line=False, offset=8)  # chalk: fit each axis to its data, offset the lines, round the ticks
 pk.colorbar(mappable, ax=None, width=0.045, pad=0.04)  # no outline, as tall as the heatmap
 pk.zero_line(ax, axis="y", **line_kwargs)    # bold y = 0 line; "x" or "both"
 ```
