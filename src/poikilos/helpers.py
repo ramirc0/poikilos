@@ -382,9 +382,34 @@ def _line_side(ax, axis):
     return "right" if axis.get_ticks_position() == "right" else "left"
 
 
+def _tied(ax, name):
+    """``ax``, the axes that share its limits along ``name``, their twins, and so on.
+
+    A twin draws the line of the axis it shares over the first axes' own, and axes that
+    share limits are fitted against each other's lines. One answer has to cover them all.
+    """
+    tied, todo = [], [ax]
+    while todo:
+        other = todo.pop()
+        if other not in tied:
+            tied.append(other)
+            shared = (
+                other.get_shared_x_axes() if name == "x" else other.get_shared_y_axes()
+            )
+            # matplotlib 3.11 has no public way to list an axes' twins.
+            todo += [
+                *shared.get_siblings(other),
+                *other._twinned_axes.get_siblings(other),
+            ]
+    return tied
+
+
 def _rests_on_zero(ax, name):
-    """Whether a filled shape rests on zero where axis ``name`` starts, at the edge of the
-    axes where the other axis's line is. Bars, histograms and areas sit on a line at zero."""
+    """Whether a filled shape rests on zero where axis ``name`` starts.
+
+    That is the edge of the axes where the other axis's line is. Bars, histograms and
+    areas sit on a line at zero.
+    """
     axis = ax.xaxis if name == "x" else ax.yaxis
     filled, extent = _filled_interval(ax, name), _data_interval(ax, name)
     if filled is None or extent is None:
@@ -498,8 +523,12 @@ def trim_spines(
     bare_x = categorical_x and not categorical_line
     bare_y = categorical_y and not categorical_line
     # A line stands off the plot area, unless a filled shape rests on zero at the other axis.
-    stand_x = bool(offset) and not bare_x and not _rests_on_zero(ax, "y")
-    stand_y = bool(offset) and not bare_y and not _rests_on_zero(ax, "x")
+    tied = {name: _tied(ax, name) for name in "xy"}
+    rests = {
+        name: any(_rests_on_zero(other, name) for other in tied[name]) for name in "xy"
+    }
+    stand_x = bool(offset) and not bare_x and not rests["y"]
+    stand_y = bool(offset) and not bare_y and not rests["x"]
     # Move the lines before the layout, which makes room for them, so the ticks fit the final size.
     _move_spines(
         ax,
