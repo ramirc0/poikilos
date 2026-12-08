@@ -171,16 +171,16 @@ def _filled_interval(ax, name):
         for patch in other.patches:
             if patch.get_fill():
                 box = to_data.transform_bbox(patch.get_extents())
-                lows.append(box.x0 if name == "x" else box.y0)
-                highs.append(box.x1 if name == "x" else box.y1)
+                lows.append(box.xmin if name == "x" else box.ymin)
+                highs.append(box.xmax if name == "x" else box.ymax)
         for collection in other.collections:
             filled = isinstance(collection, PolyCollection | QuadMesh) or (
                 isinstance(collection, ContourSet) and collection.filled
             )
             if filled:
                 box = collection.get_datalim(other.transData)
-                lows.append(box.x0 if name == "x" else box.y0)
-                highs.append(box.x1 if name == "x" else box.y1)
+                lows.append(box.xmin if name == "x" else box.ymin)
+                highs.append(box.xmax if name == "x" else box.ymax)
         for image in other.images:
             # imshow, and pcolormesh's cousins that draw pixels: the extent is the shape.
             left, right, bottom, top = image.get_extent()

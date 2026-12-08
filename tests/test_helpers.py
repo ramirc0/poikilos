@@ -1728,3 +1728,14 @@ def test_trim_spines_offsets_both_lines_of_a_log_scatter():
         trim_spines(ax)
         assert _offsets(ax)["bottom"] == _offsets(ax)["left"] == 8
     plt.close(fig)
+
+
+def test_trim_spines_leaves_the_line_under_bars_that_hang_from_zero_on_an_inverted_axis():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.bar([1, 2, 3], [-3, -5, -2])
+        ax.invert_yaxis()
+        trim_spines(ax)
+        assert _offsets(ax)["bottom"] == 0
+        assert _offsets(ax)["left"] == 8
+    plt.close(fig)
