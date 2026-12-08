@@ -115,11 +115,18 @@ def _unclip_grid(ax):
             tick.gridline.set_clip_on(False)
 
 
+def _holds_data(ax):
+    """Whether the limits hold all the data. A direction without data counts as held."""
+    low, high = np.sort(ax.viewLim.get_points(), axis=0)
+    data = ax.dataLim.get_points()
+    return bool(np.all((low <= data) & (data <= high) | ~np.isfinite(data)))
+
+
 def _unclip(ax):
     """Draw the plotted artists whole where they meet the limits, if the limits hold all the data."""
     # Unclipped, data outside the limits would draw. A log axis leaves values <= 0
     # outside, such as a bar's base at 0.
-    if all(ax.viewLim.contains(*xy) for xy in ax.dataLim.get_points()):
+    if _holds_data(ax):
         # An empty line's marker-padded extent sits at the figure origin. Unclipped,
         # it drags constrained layout there (e.g. boxplot fliers with no outliers).
         lines = [line for line in ax.lines if len(line.get_xydata())]
@@ -540,13 +547,16 @@ def trim_spines(
         offset,
     )
     ax.get_figure(root=True).draw_without_rendering()
+    # A gap is room only for artists drawn into it, and _unclip leaves clipping on where
+    # the limits cut data off. The fits never cut data, so this holds once they are done.
+    whole = {name: all(map(_holds_data, tied[name])) for name in "xy"}
     _fit_axis(
         ax,
         "x",
         categorical_x,
         zero_room=not bare_y,
         line=categorical_line,
-        gap=offset if stand_y else 0.0,
+        gap=offset if stand_y and whole["x"] else 0.0,
     )
     _fit_axis(
         ax,
@@ -554,7 +564,7 @@ def trim_spines(
         categorical_y,
         zero_room=not bare_x,
         line=categorical_line,
-        gap=offset if stand_x else 0.0,
+        gap=offset if stand_x and whole["y"] else 0.0,
     )
     _round_ticks(ax)
     _unoutline(ax)

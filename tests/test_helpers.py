@@ -1656,3 +1656,51 @@ def test_trim_spines_places_the_lines_of_shared_and_twin_axes_the_same_in_any_or
         assert [_offsets(ax)["bottom"] for ax in axes] == [0, 0, 0]
         assert min(first.get_ylim()) < 0
     plt.close(fig)
+
+
+@pytest.mark.parametrize("cut", ["zoom", "log"])
+def test_trim_spines_keeps_markers_whole_at_the_start_of_an_axis_when_clipping_stays_on(
+    cut,
+):
+    xs, ys = [0, 0, 1, 2, 3], [3, 4, 5, 9, 1]
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        points = ax.scatter(xs, ys, s=60)
+        if cut == "zoom":
+            ax.set_ylim(2, 6)
+        else:
+            # The bar's base at 0 is off a log axis, so the limits cut data off.
+            ax.bar([2], [5])
+            ax.set_yscale("log")
+        trim_spines(ax)
+        assert points.get_clip_on()
+        gaps, _ = _marker_gaps(ax, xs, ys, np.sqrt(60) / 2)
+        assert gaps["left"] > 0
+    plt.close(fig)
+
+
+def test_trim_spines_keeps_the_start_tight_under_hand_set_limits_that_hold_the_data():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        points = ax.scatter([0, 1, 2, 3], [3, 4, 5, 9], s=60)
+        ax.set_ylim(0, 10)
+        trim_spines(ax)
+        assert min(ax.get_xlim()) == 0
+        assert not points.get_clip_on()
+    plt.close(fig)
+
+
+@pytest.mark.parametrize("zoomed_first", [False, True])
+def test_trim_spines_starts_a_shared_axis_the_same_when_one_axes_cuts_data_off(
+    zoomed_first,
+):
+    with pk.context("chalk"):
+        fig, (whole, zoomed) = plt.subplots(2, 1, sharex=True, figsize=(4, 5))
+        whole.scatter([0, 1, 2], [1, 2, 3], s=60)
+        zoomed.scatter([0, 1, 2], [3, 5, 9], s=60)
+        zoomed.set_ylim(2, 6)
+        for ax in (zoomed, whole) if zoomed_first else (whole, zoomed):
+            trim_spines(ax)
+        gaps, _ = _marker_gaps(zoomed, [0, 1], [3, 5], np.sqrt(60) / 2)
+        assert gaps["left"] > 0
+    plt.close(fig)
