@@ -423,8 +423,11 @@ def _rests_on_zero(ax, name):
         return False
     end = 1 if axis.get_inverted() else 0
     atol = 1e-9 * max(extent[1] - extent[0], 1.0)
+    # A log axis cannot show zero: a shape based there runs off the start of the scale.
+    zero = np.clip(0, *extent)
     return bool(
-        np.isclose(filled[end], 0, atol=atol) and np.isclose(extent[end], 0, atol=atol)
+        np.isclose(filled[end], 0, atol=atol)
+        and np.isclose(extent[end], zero, atol=atol)
     )
 
 

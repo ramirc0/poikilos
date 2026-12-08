@@ -1704,3 +1704,27 @@ def test_trim_spines_starts_a_shared_axis_the_same_when_one_axes_cuts_data_off(
         gaps, _ = _marker_gaps(zoomed, [0, 1], [3, 5], np.sqrt(60) / 2)
         assert gaps["left"] > 0
     plt.close(fig)
+
+
+@pytest.mark.parametrize("bars", ["bar", "barh"])
+def test_trim_spines_leaves_the_line_under_bars_on_a_log_axis(bars):
+    base, value = ("bottom", "left") if bars == "bar" else ("left", "bottom")
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        getattr(ax, bars)([1, 2, 3, 4], [3, 10, 100, 1000])
+        (ax.set_yscale if bars == "bar" else ax.set_xscale)("log")
+        trim_spines(ax)
+        # The bars run off the scale, so they reach the edge of the axes.
+        assert _offsets(ax)[base] == 0
+        assert _offsets(ax)[value] == 8
+    plt.close(fig)
+
+
+def test_trim_spines_offsets_both_lines_of_a_log_scatter():
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.scatter([1, 2, 3], [1, 10, 100])
+        ax.set_yscale("log")
+        trim_spines(ax)
+        assert _offsets(ax)["bottom"] == _offsets(ax)["left"] == 8
+    plt.close(fig)
