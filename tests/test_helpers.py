@@ -1613,3 +1613,46 @@ def test_trim_spines_draws_the_grid_line_on_an_edge_tick_as_thick_as_the_others(
             assert ink[0] == pytest.approx(inside, rel=0.2), (name, ink)
             assert ink[-1] == pytest.approx(inside, rel=0.2), (name, ink)
     plt.close(fig)
+
+
+@pytest.mark.parametrize("twin_of", ["twinx", "twiny"])
+@pytest.mark.parametrize("twin_first", [False, True])
+def test_trim_spines_keeps_the_line_two_twin_axes_share_in_one_place(
+    twin_of, twin_first
+):
+    side = "bottom" if twin_of == "twinx" else "left"
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        if twin_of == "twinx":
+            ax.bar(range(5), [3, 5, 2, 4, 1])
+            twin = ax.twinx()
+            twin.plot(range(5), [10, 30, 20, 50, 40], "o-")
+        else:
+            ax.barh(range(5), [3, 5, 2, 4, 1])
+            twin = ax.twiny()
+            twin.plot([10, 30, 20, 50, 40], range(5), "o-")
+        for trimmed in (twin, ax) if twin_first else (ax, twin):
+            trim_spines(trimmed)
+        assert _offsets(ax)[side] == _offsets(twin)[side] == 0
+        # The bars' line is on the plot area, so the twin's lowest marker needs room.
+        limits = twin.get_ylim() if twin_of == "twinx" else twin.get_xlim()
+        assert min(limits) < 10
+    plt.close(fig)
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0)])
+def test_trim_spines_places_the_lines_of_shared_and_twin_axes_the_same_in_any_order(
+    order,
+):
+    with pk.context("chalk"):
+        fig, (first, second) = plt.subplots(1, 2, sharey=True, figsize=(8, 3))
+        first.plot([0, 1, 2], [0, 4, 2], "o-")
+        second.plot([0, 1, 2], [0, 3, 5], "o-")
+        twin = second.twinx()
+        twin.bar([0, 1, 2], [10, 30, 20])
+        axes = (first, second, twin)
+        for index in order:
+            trim_spines(axes[index])
+        assert [_offsets(ax)["bottom"] for ax in axes] == [0, 0, 0]
+        assert min(first.get_ylim()) < 0
+    plt.close(fig)
