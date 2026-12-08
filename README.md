@@ -200,6 +200,7 @@ picks each panel's colors to restart the cycle per panel, as matplotlib does.
   there is the end tick, with no room past zero and none for a marker that fits in the
   gap. A line that a filled shape rests on stays on the plot area: the x line of a bar
   chart or a histogram sits at y = 0, and the y line of a horizontal bar chart at x = 0.
+  A bar rests on a line by its base, not its side, and a span rests on none. Bars on a log axis run off the scale and count as resting. Axes that share limits, and their twins, get one placement. Where the limits cut data off, such as a zoom, clipping stays on and the start keeps its room.
   At an end with no line offset from it, a line or a point that falls exactly
   on zero keeps its tick at zero, and the limit stands out
   15% of a tick spacing past it. Markers have a size, so the limits extend past every

@@ -11,24 +11,34 @@ and each theme's look.
   image baselines and a line here.
 - A bug fix that leaves the API and the looks alone is a patch release.
 
-## Unreleased
+## 2.1.0 (unreleased)
+
+### Added
+
+- `trim_spines` takes `offset`, the distance in points between the plot area and each
+  axis line. The default is 8. `offset=0` gives the 2.0.0 placement.
 
 ### Changed
 
-- `trim_spines` stands each axis line 8 pt off the plot area, so on `chalk` and
-  `chalk-dark` the left and bottom lines no longer meet at a corner and the dashed
-  grid ends at the end ticks. A scatter plot or a line plot offsets both lines. A
-  line that a filled shape rests on at zero stays on the plot area: a histogram or a
-  bar chart keeps its x line at y = 0 and offsets only its y line, and a horizontal
-  bar chart does the reverse. A categorical axis still has no line. The gap clears
-  the data where an axis starts, so the limit there is the end tick: a point on zero
-  no longer gets 15% of a tick spacing past it, and a marker gets room only for what
-  reaches past the 8 pt. Before, the lines sat on the edge of the axes, so a point at
-  the start of an axis sat on its line and the limits grew to keep it off.
-  `offset=0` gives the previous placement. The new `offset` keyword takes points.
-  The grid line on an end tick is drawn whole. The limit is the end tick, so that line
-  sits on the edge of the axes, and the axes clipped its outer half, leaving it half as
-  thick as the others (the bottom tick of a ranked-scores plot, for one).
+- `trim_spines` stands each axis line 8 pt off the plot area. On `chalk` and
+  `chalk-dark` the left and bottom lines no longer meet at a corner, and the dashed
+  grid ends at the end ticks.
+- A line that a filled shape rests on stays on the plot area. A histogram or a bar
+  chart keeps its x line at y = 0 and offsets its y line. A horizontal bar chart does
+  the reverse. A bar rests by its base, not its side. Bars on a log axis count as
+  resting. A categorical axis still has no line.
+- The gap clears the data where an axis starts, so the limit there is the end tick. A
+  point on zero gets no room past it, and a marker gets room only for what reaches
+  past the gap. Where the limits cut data off, such as a zoom, the start keeps its room.
+- Axes that share limits, and their twins, place their lines together.
+- A span (`axvspan`, `axhspan`) no longer counts as a filled shape that rests on zero,
+  so data on zero beside a span gets its room back.
+
+### Fixed
+
+- `trim_spines` draws the grid line on an end tick whole. The axes clipped its outer
+  half, which left it half as thick as the others.
+- `trim_spines` puts bars that hang from zero on an inverted axis on the axis line.
 
 ## 2.0.0 (2026-12-04)
 

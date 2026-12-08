@@ -526,7 +526,12 @@ def trim_spines(
     itself, with no room added for zero or for a marker that fits in the gap. A line stays
     on the plot area where a filled shape rests on zero at the other axis: the x line of a
     bar chart or a histogram sits at y = 0, and a horizontal bar chart's y line at x = 0.
-    The other line is offset all the same. ``offset=0`` keeps every line on the plot area.
+    The other line is offset all the same. A bar rests on a line by its base, not its side,
+    and a span highlight rests on none. Bars on a log axis run off the scale and count as
+    resting. Axes that share limits, and their twins, get one placement. Where the limits
+    cut data off, such as a zoom or a log axis with values at or below zero, clipping
+    stays on, so the start keeps the room it has without an offset. ``offset=0`` keeps
+    every line on the plot area.
 
     Call after everything on the figure is drawn, titles and legends included, because
     the fit reads the data and later artists are not counted.
