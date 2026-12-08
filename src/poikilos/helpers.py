@@ -159,17 +159,38 @@ def _data_interval(ax, name):
     return (min(lows), max(highs)) if lows else None
 
 
-def _filled_interval(ax, name):
+def _is_span(ax, patch):
+    """Whether ``patch`` is a span highlight (``axvspan``, ``axhspan``), not a shape in the data."""
+    # A span draws in a blend of axes and data coordinates; bars, histograms and other
+    # shapes in data coordinates.
+    return patch.get_data_transform() is not ax.transData
+
+
+def _filled_interval(ax, name, bases=False):
     """The extent along ``name`` of the filled shapes: bars, histograms, areas, images.
 
     Like :func:`_data_interval`, it covers ``ax`` and the axes that share its limits.
+    With ``bases``, a bar counts only along the axis its base is measured on, so its side
+    is left out.
     """
     group = ax.get_shared_x_axes() if name == "x" else ax.get_shared_y_axes()
+    sideways = "vertical" if name == "x" else "horizontal"
     lows, highs = [], []
     for other in group.get_siblings(ax):
         to_data = other.transData.inverted()
+        on_their_side = {
+            patch
+            for bars in other.containers
+            if bases and getattr(bars, "orientation", None) == sideways
+            for patch in bars
+        }
         for patch in other.patches:
-            if patch.get_fill():
+            # A span's extent, read off the display, is the view itself along one axis.
+            if (
+                patch.get_fill()
+                and not _is_span(other, patch)
+                and patch not in on_their_side
+            ):
                 box = to_data.transform_bbox(patch.get_extents())
                 lows.append(box.xmin if name == "x" else box.ymin)
                 highs.append(box.xmax if name == "x" else box.ymax)
@@ -418,7 +439,7 @@ def _rests_on_zero(ax, name):
     areas sit on a line at zero.
     """
     axis = ax.xaxis if name == "x" else ax.yaxis
-    filled, extent = _filled_interval(ax, name), _data_interval(ax, name)
+    filled, extent = _filled_interval(ax, name, bases=True), _data_interval(ax, name)
     if filled is None or extent is None:
         return False
     end = 1 if axis.get_inverted() else 0
@@ -437,10 +458,7 @@ def _unoutline(ax):
         return
     outline = to_hex(mpl.rcParams["patch.edgecolor"])
     for patch in ax.patches:
-        # axvspan and axhspan draw in a blend of axes and data coordinates; bars, histograms
-        # and other shapes in data coordinates.
-        outside = patch.get_data_transform() is not ax.transData
-        if outside and to_hex(patch.get_edgecolor()) == outline:
+        if _is_span(ax, patch) and to_hex(patch.get_edgecolor()) == outline:
             patch.set_edgecolor("none")
     for collection in ax.collections:
         # fill_between and stackplot: a band is a highlight, not a shape to outline.

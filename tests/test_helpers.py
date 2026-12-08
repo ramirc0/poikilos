@@ -1739,3 +1739,32 @@ def test_trim_spines_leaves_the_line_under_bars_that_hang_from_zero_on_an_invert
         assert _offsets(ax)["bottom"] == 0
         assert _offsets(ax)["left"] == 8
     plt.close(fig)
+
+
+def test_trim_spines_rests_a_bar_on_a_line_only_by_its_base():
+    with pk.context("chalk"):
+        fig, (hist, bars) = plt.subplots(1, 2, figsize=(8, 3))
+        # The first bin's side is at x = 0, and the first bar's side at y = 0.
+        hist.hist(
+            np.random.default_rng(0).beta(1.2, 4, 300), bins=np.linspace(0, 1, 21)
+        )
+        bars.barh([0.4, 1.4, 2.4], [3, 5, 2], height=0.8)
+        trim_spines(hist)
+        trim_spines(bars)
+        assert (_offsets(hist)["bottom"], _offsets(hist)["left"]) == (0, 8)
+        assert (_offsets(bars)["left"], _offsets(bars)["bottom"]) == (0, 8)
+    plt.close(fig)
+
+
+@pytest.mark.parametrize("margin", [None, 0])
+def test_trim_spines_offsets_both_lines_under_a_span(margin):
+    with pk.context("chalk"):
+        fig, ax = _chalk_axes()
+        ax.plot([0, 1, 2, 3], [0, 5, 3, 4], "o-")
+        ax.axhspan(0, 1, alpha=0.2)
+        if margin is not None:
+            # Without margins the span's extent, read off the view, starts at x = 0.
+            ax.margins(x=margin)
+        trim_spines(ax)
+        assert _offsets(ax)["bottom"] == _offsets(ax)["left"] == 8
+    plt.close(fig)
