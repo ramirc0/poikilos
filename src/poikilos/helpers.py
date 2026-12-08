@@ -72,7 +72,7 @@ def despine(ax, categorical_x=False, categorical_y=False, offset=10):
         ]
         if not categorical
     ]
-    _move_spines(ax, [(axis, side) for axis, side in moved], offset)
+    _move_spines(ax, moved, offset)
     ax.tick_params(which="both", top=False, right=False)
     # The locator scales its tick count with the axes size, which layout can change a lot.
     ax.get_figure(root=True).draw_without_rendering()
